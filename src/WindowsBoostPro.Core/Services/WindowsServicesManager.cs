@@ -30,12 +30,11 @@ public sealed class ServiceInfo
 
 public sealed record ServiceRecommendation(string Service, string TargetStart, SafetyLevel Safety, string Reason, string Condition);
 
-/// <summary>
-/// Gerenciador de serviços. Serviços essenciais e de segurança são bloqueados no código e nunca podem ser alterados.
-/// </summary>
+// Gerenciador de serviços. Serviços essenciais e de segurança são bloqueados no código e nunca podem ser
+// alterados.
 public sealed class WindowsServicesManager
 {
-    /// <summary>Serviços que o aplicativo NUNCA altera (segurança, atualização, rede, núcleo do sistema).</summary>
+    // Serviços que o aplicativo NUNCA altera (segurança, atualização, rede, núcleo do sistema).
     public static readonly HashSet<string> ProtectedServices = new(StringComparer.OrdinalIgnoreCase)
     {
         "WinDefend", "WdNisSvc", "WdNisDrv", "WdFilter", "WdBoot", "Sense", "SecurityHealthService", "wscsvc", "mpssvc", "BFE", "MDCoreSvc",
@@ -49,7 +48,7 @@ public sealed class WindowsServicesManager
         "SysMain", "Wcncsvc", "WSearch", "TrkWks_", "embeddedmode", "InstallService", "LicenseManager", "NgcSvc", "NgcCtnrSvc",
     };
 
-    /// <summary>Serviços opcionais com recomendação justificada. Só aparecem se estiverem em "Automático".</summary>
+    // Serviços opcionais com recomendação justificada. Só aparecem se estiverem em "Automático".
     public static readonly ServiceRecommendation[] Recommendations =
     {
         new("RemoteRegistry", "disabled", SafetyLevel.Seguro, "Permite editar o registro remotamente. Desativar reduz a superfície de ataque.", "Não use administração remota do registro."),
@@ -101,7 +100,7 @@ public sealed class WindowsServicesManager
         ProtectedServices.Contains(name) || name.StartsWith("Wd", StringComparison.OrdinalIgnoreCase) ||
         name.Contains("Defender", StringComparison.OrdinalIgnoreCase) || name.Contains('_'); // serviços por usuário (ex.: CDPUserSvc_xxxx)
 
-    /// <summary>Altera o tipo de inicialização (auto|demand|disabled|delayed-auto) com registro para desfazer.</summary>
+    // Altera o tipo de inicialização (auto|demand|disabled|delayed-auto) com registro para desfazer.
     public async Task<CommandResult> SetStartTypeAsync(ServiceInfo svc, string target, IProgress<string>? progress = null)
     {
         if (svc.IsProtected) return new CommandResult(-1, $"O serviço {svc.DisplayName} é essencial e não pode ser alterado por segurança.");

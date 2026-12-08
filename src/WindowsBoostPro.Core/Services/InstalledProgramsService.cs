@@ -26,7 +26,7 @@ public sealed class InstalledProgram
                                 && (InstallDate is null || (DateTime.Now - InstallDate.Value).TotalDays > 30);
 }
 
-/// <summary>Programas instalados (chaves Uninstall) com dados reais de uso (UserAssist do Explorer).</summary>
+// Programas instalados (chaves Uninstall) com dados reais de uso (UserAssist do Explorer).
 public sealed class InstalledProgramsService
 {
     private static readonly (RegistryHive hive, RegistryView view, string scope)[] Sources =
@@ -88,7 +88,8 @@ public sealed class InstalledProgramsService
         return list.OrderBy(p => p.Name).ToList();
     }
 
-    /// <summary>Lê o histórico de execução de programas que o próprio Explorer mantém (UserAssist, codificado em ROT13).</summary>
+    // Lê o histórico de execução de programas que o próprio Explorer mantém (UserAssist, codificado em
+    // ROT13).
     public static Dictionary<string, (int count, DateTime last)> ReadUserAssist()
     {
         var result = new Dictionary<string, (int, DateTime)>(StringComparer.OrdinalIgnoreCase);
@@ -141,7 +142,7 @@ public sealed class InstalledProgramsService
         return sb.ToString();
     }
 
-    /// <summary>Abre o desinstalador oficial do programa (o próprio desinstalador conduz o processo).</summary>
+    // Abre o desinstalador oficial do programa (o próprio desinstalador conduz o processo).
     public static bool LaunchUninstaller(InstalledProgram p, out string error)
     {
         error = "";

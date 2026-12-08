@@ -40,10 +40,8 @@ public sealed class CleanupResult
     public long BytesFreed { get; set; }
 }
 
-/// <summary>
-/// Limpeza inteligente: só varre locais conhecidos de arquivos descartáveis, lista cada arquivo com motivo
-/// e nunca toca em Documentos, Downloads, Área de Trabalho, senhas, cookies ou histórico de navegação.
-/// </summary>
+// Limpeza inteligente: só varre locais conhecidos de arquivos descartáveis, lista cada arquivo com motivo e
+// nunca toca em Documentos, Downloads, Área de Trabalho, senhas, cookies ou histórico de navegação.
 public sealed class CleanupService
 {
     private static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -63,7 +61,7 @@ public sealed class CleanupService
         System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OneDrive"),
     }.Where(p => !string.IsNullOrEmpty(p)).ToArray();
 
-    /// <summary>Nomes de arquivos de navegador que contêm dados pessoais — nunca são listados.</summary>
+    // Nomes de arquivos de navegador que contêm dados pessoais - nunca são listados.
     private static readonly string[] BrowserPersonal = { "cookies", "login data", "web data", "history", "bookmarks", "places.sqlite", "key4.db", "logins.json", "cookies.sqlite", "formhistory.sqlite" };
 
     public static string CategoryName(CleanupCategory c) => c switch
@@ -96,7 +94,7 @@ public sealed class CleanupService
         _ => "",
     };
 
-    /// <summary>Categorias marcadas por padrão (seguras). Navegadores e Lixeira exigem escolha explícita.</summary>
+    // Categorias marcadas por padrão (seguras). Navegadores e Lixeira exigem escolha explícita.
     public static bool IsSafeByDefault(CleanupCategory c) => c is not (CleanupCategory.BrowserCache or CleanupCategory.RecycleBin or CleanupCategory.UpdateFiles);
 
     public async Task<List<CleanupItem>> ScanAsync(IEnumerable<CleanupCategory>? only = null, IProgress<string>? progress = null, CancellationToken ct = default)

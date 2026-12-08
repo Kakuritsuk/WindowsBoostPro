@@ -48,7 +48,7 @@ public sealed class RamViewModel : PageViewModel
     public AsyncRelayCommand FreeAllCommand { get; }
     public ICommand OpenPageCommand { get; }
 
-    // ---- Cache de memória ----
+    // Cache de memória
     private MemoryLists _lists = new();
     private string _cleanResult = "";
     private bool _analyzing;
@@ -60,7 +60,7 @@ public sealed class RamViewModel : PageViewModel
     public double StandbyPercent => Lists.Total == 0 ? 0 : 100.0 * Lists.Standby / Lists.Total;
     public string CleanResult { get => _cleanResult; private set => Set(ref _cleanResult, value); }
 
-    // ---- Programas inúteis ----
+    // Programas inúteis
     public ObservableCollection<UselessApp> Useless { get; } = new();
     public bool IsAnalyzing { get => _analyzing; private set => Set(ref _analyzing, value); }
     public string UselessSummary => Useless.Count == 0

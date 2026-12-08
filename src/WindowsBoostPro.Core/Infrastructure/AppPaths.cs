@@ -1,6 +1,6 @@
 namespace WindowsBoostPro.Core.Infrastructure;
 
-/// <summary>Pastas usadas pelo aplicativo (%LocalAppData%\WindowsBoostPro).</summary>
+// Pastas usadas pelo aplicativo (%LocalAppData%\WindowsBoostPro).
 public static class AppPaths
 {
     public static string Root { get; } = Path.Combine(
@@ -12,7 +12,7 @@ public static class AppPaths
     public static string Data => Ensure(Path.Combine(Root, "data"));
     public static string Temp => Ensure(Path.Combine(Root, "temp"));
 
-    /// <summary>Pasta opcional de ferramentas externas (ex.: PresentMon.exe para FPS).</summary>
+    // Pasta opcional de ferramentas externas (ex.: PresentMon.exe para FPS).
     public static string Tools => Path.Combine(AppContext.BaseDirectory, "Tools");
 
     private static string Ensure(string path)

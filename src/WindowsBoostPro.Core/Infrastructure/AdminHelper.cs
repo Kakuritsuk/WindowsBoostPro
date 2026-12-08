@@ -13,7 +13,7 @@ public static class AdminHelper
 
     public static bool IsAdmin => _isAdmin.Value;
 
-    /// <summary>Reinicia o aplicativo com privilégios elevados (prompt do UAC). Retorna false se o usuário cancelar.</summary>
+    // Reinicia o aplicativo com privilégios elevados (prompt do UAC). Retorna false se o usuário cancelar.
     public static bool RestartAsAdmin(string? arguments = null)
     {
         try

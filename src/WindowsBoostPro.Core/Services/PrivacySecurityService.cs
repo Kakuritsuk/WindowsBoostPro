@@ -35,7 +35,7 @@ public sealed class PrivacySetting : INotifyPropertyChanged
     public string Description { get; init; } = "";
     public string Category { get; init; } = "";
     public bool RequiresAdmin { get; init; }
-    /// <summary>Valor recomendado para mais privacidade.</summary>
+    // Valor recomendado para mais privacidade.
     public bool PrivateValue { get; init; }
     public bool IsOn { get => _isOn; set { if (_isOn != value) { _isOn = value; OnChanged(); OnChanged(nameof(IsPrivate)); } } }
     public bool IsPrivate => IsOn == PrivateValue;
@@ -59,10 +59,9 @@ public sealed class AppPermission : INotifyPropertyChanged
     private void OnChanged([CallerMemberName] string? n = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 }
 
-/// <summary>
-/// Privacidade e segurança: somente leitura para proteções de segurança (Defender/Firewall nunca são desativados);
-/// alterações de privacidade usam apenas as opções oficiais que o próprio app Configurações expõe.
-/// </summary>
+// Privacidade e segurança: somente leitura para proteções de segurança (Defender/Firewall nunca são
+// desativados); alterações de privacidade usam apenas as opções oficiais que o próprio app Configurações
+// expõe.
 public sealed class PrivacySecurityService
 {
     private const string ConsentStore = @"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore";
@@ -75,7 +74,7 @@ public sealed class PrivacySecurityService
         ("phoneCall", "Chamadas"), ("radios", "Rádios (Bluetooth/Wi-Fi)"),
     };
 
-    // ------------------------------------------------------------ Segurança
+    // Segurança
 
     public SecurityOverview GetSecurityOverview()
     {
@@ -181,7 +180,7 @@ public sealed class PrivacySecurityService
         };
     }
 
-    // ------------------------------------------------------------ Privacidade
+    // Privacidade
 
     public List<PrivacySetting> GetPrivacySettings()
     {

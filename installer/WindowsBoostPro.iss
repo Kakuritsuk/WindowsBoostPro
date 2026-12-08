@@ -1,4 +1,4 @@
-; Instalador do Windows Boost Pro — Inno Setup 6
+; Instalador do Windows Boost Pro (Inno Setup 6)
 ; Gerado por build.ps1 -Installer (ou: ISCC.exe /DAppSource=..\dist\app WindowsBoostPro.iss)
 
 #define AppName "Windows Boost Pro"

@@ -26,7 +26,7 @@ public sealed class PrivacyViewModel : PageViewModel
     public CapabilityItem Capability { get => _capability; set { if (value is null) return; Set(ref _capability, value); LoadPermissions(); } }
     public string PrivacySummary => $"{Settings.Count(s => s.IsPrivate)} de {Settings.Count} configurações no modo mais privado";
 
-    // ---- Verificação de processos ----
+    // Verificação de processos
     private readonly ProcessSecurityScanner _scanner = new();
     private ProcessScanResult? _scan;
     private bool _showAll;

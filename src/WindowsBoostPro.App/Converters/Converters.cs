@@ -36,7 +36,7 @@ public sealed class InverseBoolConverter : IValueConverter
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => !(value is bool b && b);
 }
 
-/// <summary>Converte uma porcentagem em cor: verde (baixo), âmbar (médio), vermelho (alto).</summary>
+// Converte uma porcentagem em cor: verde (baixo), âmbar (médio), vermelho (alto).
 public sealed class PercentToBrushConverter : IValueConverter
 {
     public double Warn { get; set; } = 70;
@@ -113,7 +113,7 @@ public sealed class RecStatusToBrushConverter : IValueConverter
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 
-/// <summary>Largura proporcional (valor 0–100 × largura do contêiner) para barras simples.</summary>
+// Largura proporcional (valor 0–100 × largura do contêiner) para barras simples.
 public sealed class PercentWidthConverter : IMultiValueConverter
 {
     public object Convert(object[] values, Type t, object p, CultureInfo c)

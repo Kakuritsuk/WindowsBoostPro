@@ -26,7 +26,7 @@ public sealed class GamerProfile
     public List<GameInfo> CustomGames { get; set; } = new();
 }
 
-/// <summary>Estado salvo ao ativar o Gamer Boost, para restaurar tudo ao sair (mesmo após falha do app).</summary>
+// Estado salvo ao ativar o Gamer Boost, para restaurar tudo ao sair (mesmo após falha do app).
 public sealed class GamerState
 {
     public bool Active { get; set; }
@@ -37,10 +37,8 @@ public sealed class GamerState
     public List<string> ClosedApps { get; set; } = new();
 }
 
-/// <summary>
-/// Gamer Boost: Modo de Jogo do Windows, plano de energia de alto desempenho e fechamento de apps escolhidos.
-/// NÃO desativa antivírus, firewall, Windows Update ou serviços essenciais.
-/// </summary>
+// Gamer Boost: Modo de Jogo do Windows, plano de energia de alto desempenho e fechamento de apps escolhidos.
+// NÃO desativa antivírus, firewall, Windows Update ou serviços essenciais.
 public sealed class GamerBoostService
 {
     public const string HighPerformanceGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
@@ -50,7 +48,7 @@ public sealed class GamerBoostService
 
     public GamerState State { get; private set; } = JsonStore.Load<GamerState>(StateFile);
 
-    // ------------------------------------------------------------ Jogos instalados
+    // Jogos instalados
 
     public List<GameInfo> DetectGames(IEnumerable<GameInfo>? custom = null)
     {
@@ -150,7 +148,7 @@ public sealed class GamerBoostService
         catch (Exception ex) { error = ex.Message; return false; }
     }
 
-    // ------------------------------------------------------------ Energia / Modo de Jogo
+    // Energia / Modo de Jogo
 
     public async Task<(string guid, string name)> GetActivePowerSchemeAsync()
     {
@@ -277,10 +275,9 @@ public sealed class GamerBoostService
     }
 }
 
-/// <summary>
-/// FPS via Intel PresentMon (ferramenta gratuita, licença MIT). O Windows não expõe FPS por API pública simples;
-/// se "PresentMon.exe" estiver na pasta Tools do app, o FPS do jogo é medido via ETW. Requer administrador.
-/// </summary>
+// FPS via Intel PresentMon (ferramenta gratuita, licença MIT). O Windows não expõe FPS por API pública
+// simples; se "PresentMon.exe" estiver na pasta Tools do app, o FPS do jogo é medido via ETW. Requer
+// administrador.
 public sealed class FpsMonitor : IDisposable
 {
     private Process? _proc;

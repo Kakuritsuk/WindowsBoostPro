@@ -17,10 +17,8 @@ public sealed class MemoryLists
 
 public sealed record MemoryCleanResult(bool Ok, string Message, long FreedBytes, ulong AvailableBefore, ulong AvailableAfter);
 
-/// <summary>
-/// Limpeza real do cache de memória: grava a lista "modificada" no disco e esvazia a lista "standby"
-/// (mesma operação do RAMMap da Microsoft). Não move dados de programas para o arquivo de paginação.
-/// </summary>
+// Limpeza real do cache de memória: grava a lista "modificada" no disco e esvazia a lista "standby" (mesma
+// operação do RAMMap da Microsoft). Não move dados de programas para o arquivo de paginação.
 public static class MemoryOptimizer
 {
     private const int SystemMemoryListInformation = 80;
@@ -44,7 +42,7 @@ public static class MemoryOptimizer
         return new MemoryLists { Total = mem.ullTotalPhys, Available = mem.ullAvailPhys, Standby = standby, Modified = modified, Free = free };
     }
 
-    /// <summary>Executa a limpeza no próprio processo (requer administrador). Retorna 0 em caso de sucesso.</summary>
+    // Executa a limpeza no próprio processo (requer administrador). Retorna 0 em caso de sucesso.
     public static int PurgeInProcess()
     {
         if (!AdminHelper.IsAdmin) return 5;
@@ -57,7 +55,7 @@ public static class MemoryOptimizer
         return s2 == 0 ? 0 : 2;
     }
 
-    /// <summary>Limpa o cache de memória. Sem administrador, reabre o app elevado só para esta operação (UAC).</summary>
+    // Limpa o cache de memória. Sem administrador, reabre o app elevado só para esta operação (UAC).
     public static async Task<MemoryCleanResult> CleanAsync()
     {
         var before = Read();
@@ -113,11 +111,9 @@ public sealed class UselessApp : INotifyPropertyChanged
     private void OnChanged([CallerMemberName] string? n = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 }
 
-/// <summary>
-/// Identifica programas em execução que normalmente não são necessários no momento:
-/// atualizadores, launchers sem jogo aberto, apps de comunicação/nuvem em segundo plano e programas ociosos.
-/// Antivírus, drivers, componentes de hardware e processos do Windows nunca são sugeridos.
-/// </summary>
+// Identifica programas em execução que normalmente não são necessários no momento: atualizadores, launchers
+// sem jogo aberto, apps de comunicação/nuvem em segundo plano e programas ociosos. Antivírus, drivers,
+// componentes de hardware e processos do Windows nunca são sugeridos.
 public static class UselessProcessDetector
 {
     private static readonly (string pattern, UselessCategory cat, string reason, bool safe)[] Known =
@@ -163,7 +159,7 @@ public static class UselessProcessDetector
         ("qbittorrent", UselessCategory.Utilitario, "Cliente torrent (consome rede e disco).", true),
     };
 
-    /// <summary>Nunca sugeridos: segurança, drivers, hardware, VPN e o próprio sistema.</summary>
+    // Nunca sugeridos: segurança, drivers, hardware, VPN e o próprio sistema.
     private static readonly string[] Never =
     {
         "msmpeng", "defender", "securityhealth", "avast", "avg", "kaspersky", "avp", "bdagent", "bitdefender", "eset", "ekrn", "egui", "norton",

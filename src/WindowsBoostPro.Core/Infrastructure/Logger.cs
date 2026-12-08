@@ -7,7 +7,7 @@ public sealed record LogEntry(DateTime Time, LogLevel Level, string Source, stri
     public override string ToString() => $"[{Time:yyyy-MM-dd HH:mm:ss}] [{Level}] [{Source}] {Message}";
 }
 
-/// <summary>Log detalhado em arquivo (um arquivo por dia) + evento para a interface.</summary>
+// Log detalhado em arquivo (um arquivo por dia) + evento para a interface.
 public static class Logger
 {
     private static readonly object Sync = new();

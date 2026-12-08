@@ -3,7 +3,7 @@ using System.Text;
 
 namespace WindowsBoostPro.Core.Infrastructure;
 
-/// <summary>Chamadas nativas da API do Windows usadas pelos serviços.</summary>
+// Chamadas nativas da API do Windows usadas pelos serviços.
 internal static class Native
 {
     [StructLayout(LayoutKind.Sequential)]
@@ -110,7 +110,7 @@ internal static class Native
         finally { CloseHandle(h); }
     }
 
-    // ---- Privilégios / lista standby ----
+    // Privilégios / lista standby
     [StructLayout(LayoutKind.Sequential)]
     public struct LUID { public uint LowPart; public int HighPart; }
 
@@ -153,7 +153,7 @@ internal static class Native
         finally { CloseHandle(token); }
     }
 
-    // ---- Tabelas TCP ----
+    // Tabelas TCP
     public const int AF_INET = 2, AF_INET6 = 23, TCP_TABLE_OWNER_PID_ALL = 5;
 
     [DllImport("iphlpapi.dll", SetLastError = true)]

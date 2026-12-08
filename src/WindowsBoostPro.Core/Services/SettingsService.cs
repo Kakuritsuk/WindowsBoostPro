@@ -12,7 +12,8 @@ public sealed class AppSettings
     public bool RunAtStartup { get; set; }
     public bool StartMinimized { get; set; }
     public bool CheckUpdates { get; set; } = true;
-    /// <summary>URL de um JSON { "version": "1.2.0", "url": "https://...", "notes": "..." } publicado pelo distribuidor.</summary>
+    // URL de um JSON { "version": "1.2.0", "url": "https://...", "notes": "..." } publicado pelo
+    // distribuidor.
     public string UpdateManifestUrl { get; set; } = "";
     public bool Notifications { get; set; } = true;
     public bool CreateRestorePoint { get; set; } = true;

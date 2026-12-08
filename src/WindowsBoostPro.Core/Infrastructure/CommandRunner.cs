@@ -11,10 +11,8 @@ public sealed record CommandResult(int ExitCode, string Output, bool TimedOut = 
     public static CommandResult UacDenied => new(-1223, "Operação cancelada: a permissão de administrador (UAC) foi negada.", Cancelled: true);
 }
 
-/// <summary>
-/// Executa ferramentas nativas do Windows (ipconfig, netsh, sfc, dism, chkdsk, powercfg, PowerShell...)
-/// sem travar a interface, com captura de saída, timeout e elevação somente quando necessária.
-/// </summary>
+// Executa ferramentas nativas do Windows (ipconfig, netsh, sfc, dism, chkdsk, powercfg, PowerShell...) sem
+// travar a interface, com captura de saída, timeout e elevação somente quando necessária.
 public static class CommandRunner
 {
     private static readonly Encoding Oem;
@@ -85,7 +83,7 @@ public static class CommandRunner
         return result;
     }
 
-    /// <summary>Executa um script PowerShell (codificado em Base64 para evitar problemas de aspas).</summary>
+    // Executa um script PowerShell (codificado em Base64 para evitar problemas de aspas).
     public static Task<CommandResult> RunPowerShellAsync(string script, TimeSpan? timeout = null,
         CancellationToken ct = default, IProgress<string>? live = null)
     {
@@ -95,10 +93,8 @@ public static class CommandRunner
             timeout, ct, live, Encoding.UTF8);
     }
 
-    /// <summary>
-    /// Executa um comando com privilégios de administrador. Se o app já estiver elevado, executa diretamente;
-    /// caso contrário solicita o UAC apenas para este comando e captura a saída através de arquivo temporário.
-    /// </summary>
+    // Executa um comando com privilégios de administrador. Se o app já estiver elevado, executa diretamente;
+    // caso contrário solicita o UAC apenas para este comando e captura a saída através de arquivo temporário.
     public static async Task<CommandResult> RunElevatedAsync(string fileName, string arguments, TimeSpan? timeout = null,
         CancellationToken ct = default, IProgress<string>? live = null)
     {

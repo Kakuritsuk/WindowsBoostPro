@@ -131,8 +131,8 @@ public sealed class SystemInfoService
         return list;
     }
 
-    /// <summary>Lê o tempo de inicialização registrado pelo Windows (Diagnostics-Performance, evento 100)
-    /// e o atraso causado por aplicativos (evento 101). Requer administrador.</summary>
+    // Lê o tempo de inicialização registrado pelo Windows (Diagnostics-Performance, evento 100) e o atraso
+    // causado por aplicativos (evento 101). Requer administrador.
     public BootInfo GetBootInfo()
     {
         const string logName = "Microsoft-Windows-Diagnostics-Performance/Operational";

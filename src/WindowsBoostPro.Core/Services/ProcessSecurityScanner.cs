@@ -73,11 +73,9 @@ public sealed class ProcessScanResult
     public int UniqueFiles { get; init; }
 }
 
-/// <summary>
-/// Verificação de segurança dos processos em execução (não substitui o antivírus):
-/// local do executável, assinatura digital (inclui catálogos do Windows), processo pai, nomes que imitam
-/// processos do sistema e execução a partir de pastas temporárias. Integra o Microsoft Defender para análise.
-/// </summary>
+// Verificação de segurança dos processos em execução (não substitui o antivírus): local do executável,
+// assinatura digital (inclui catálogos do Windows), processo pai, nomes que imitam processos do sistema e
+// execução a partir de pastas temporárias. Integra o Microsoft Defender para análise.
 public sealed class ProcessSecurityScanner
 {
     private static readonly string Win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -85,7 +83,7 @@ public sealed class ProcessSecurityScanner
     private static readonly string SysWow = System.IO.Path.Combine(Win, "SysWOW64");
     private readonly Dictionary<string, (DateTime stamp, SignatureInfo sig)> _sigCache = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Processos do Windows e o local onde DEVEM estar.</summary>
+    // Processos do Windows e o local onde DEVEM estar.
     private static readonly Dictionary<string, string[]> SystemLocations = new(StringComparer.OrdinalIgnoreCase)
     {
         ["svchost.exe"] = new[] { Sys32, SysWow },
@@ -304,7 +302,7 @@ public sealed class ProcessSecurityScanner
         return d[a.Length, b.Length];
     }
 
-    // ------------------------------------------------------------ Microsoft Defender
+    // Microsoft Defender
 
     public static string? DefenderPath()
     {
@@ -312,7 +310,7 @@ public sealed class ProcessSecurityScanner
         return File.Exists(p) ? p : null;
     }
 
-    /// <summary>Analisa um arquivo com o Microsoft Defender (sem remover nada automaticamente).</summary>
+    // Analisa um arquivo com o Microsoft Defender (sem remover nada automaticamente).
     public static async Task<(bool clean, string output)> ScanFileAsync(string file, IProgress<string>? live = null, CancellationToken ct = default)
     {
         var mp = DefenderPath();
@@ -322,7 +320,7 @@ public sealed class ProcessSecurityScanner
         return (r.ExitCode == 0, r.Output.Trim());
     }
 
-    /// <summary>Verificação rápida do Microsoft Defender (memória, inicialização e locais comuns de malware).</summary>
+    // Verificação rápida do Microsoft Defender (memória, inicialização e locais comuns de malware).
     public static async Task<(bool clean, string output)> QuickScanAsync(IProgress<string>? live = null, CancellationToken ct = default)
     {
         var mp = DefenderPath();

@@ -22,7 +22,7 @@ public sealed class Recommendation : INotifyPropertyChanged
     public bool RequiresAdmin { get; init; }
     public bool ModifiesSystem { get; init; }
     public bool IsActionable => Apply is not null;
-    /// <summary>Página para revisão manual (para itens informativos).</summary>
+    // Página para revisão manual (para itens informativos).
     public string? NavigateTo { get; init; }
     internal Func<IProgress<string>, CancellationToken, Task<(bool ok, string message, long freed)>>? Apply { get; init; }
 
@@ -53,10 +53,9 @@ public sealed class Recommendation : INotifyPropertyChanged
     private void OnChanged([CallerMemberName] string? n = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 }
 
-/// <summary>
-/// Varredura do botão OTIMIZAR AGORA: analisa o sistema e gera recomendações classificadas por nível de segurança.
-/// Nada é aplicado sem a escolha do usuário. Itens "Seguro" vêm pré-selecionados; os demais exigem marcação manual.
-/// </summary>
+// Varredura do botão OTIMIZAR AGORA: analisa o sistema e gera recomendações classificadas por nível de
+// segurança. Nada é aplicado sem a escolha do usuário. Itens "Seguro" vêm pré-selecionados; os demais exigem
+// marcação manual.
 public sealed class OptimizationScanner
 {
     private readonly CleanupService _cleanup = new();
@@ -66,7 +65,7 @@ public sealed class OptimizationScanner
     private readonly PrivacySecurityService _privacy = new();
     private readonly GamerBoostService _gamer = new();
 
-    /// <summary>Apps comuns que não precisam iniciar com o Windows (abrem normalmente quando você precisar).</summary>
+    // Apps comuns que não precisam iniciar com o Windows (abrem normalmente quando você precisar).
     private static readonly string[] NonEssentialStartup =
     {
         "spotify", "discord", "steam", "epicgameslauncher", "skype", "teams", "zoom", "ccleaner", "utorrent", "qbittorrent", "bittorrent",

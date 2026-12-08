@@ -27,7 +27,8 @@ public partial class MainWindow : Window
         };
     }
 
-    /// <summary>Modo de QA: percorre todas as páginas e salva uma captura PNG de cada uma (uso: --capture &lt;pasta&gt;).</summary>
+    // Modo de QA: percorre todas as páginas e salva uma captura PNG de cada uma (uso: --capture
+    // &lt;pasta&gt;).
     private async Task CaptureAllAsync(MainViewModel vm, string folder)
     {
         Directory.CreateDirectory(folder);

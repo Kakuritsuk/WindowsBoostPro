@@ -25,9 +25,9 @@ public sealed class AdapterInfo
     public bool DnsIsStatic { get; init; }
     public bool DhcpEnabled { get; init; }
     public int IfIndex { get; init; }
-    /// <summary>Adaptador possui gateway IPv6 (só então faz sentido configurar DNS IPv6).</summary>
+    // Adaptador possui gateway IPv6 (só então faz sentido configurar DNS IPv6).
     public bool HasIPv6Gateway { get; init; }
-    /// <summary>Adaptador virtual/VPN (Radmin, Hamachi, ZeroTier, Hyper-V...): o DNS dele não deve ser alterado.</summary>
+    // Adaptador virtual/VPN (Radmin, Hamachi, ZeroTier, Hyper-V...): o DNS dele não deve ser alterado.
     public bool IsVirtual { get; init; }
     public string DnsMode => DnsIsStatic ? "Manual" : "Automático (DHCP)";
     public string DnsProfileName => DnsProfile.Identify(DnsServers);
@@ -107,10 +107,11 @@ public sealed class ProcessNetUsage
     public string UpText => UpBps is null ? "—" : Fmt.BitRate(UpBps.Value);
 }
 
-/// <summary>Diagnóstico e configuração de rede usando APIs e ferramentas nativas (ipconfig, netsh, PowerShell NetTCPIP/DnsClient).</summary>
+// Diagnóstico e configuração de rede usando APIs e ferramentas nativas (ipconfig, netsh, PowerShell
+// NetTCPIP/DnsClient).
 public sealed class NetworkService
 {
-    // ------------------------------------------------------------ Adaptadores
+    // Adaptadores
 
     public List<AdapterInfo> GetAdapters()
     {
@@ -185,10 +186,8 @@ public sealed class NetworkService
         return VirtualAdapterHints.Any(text.Contains);
     }
 
-    /// <summary>
-    /// Converte uma lista de DNS (registro, histórico) em endereços válidos e únicos. O valor NameServer do registro
-    /// pode vir preenchido com caracteres nulos; qualquer coisa que não seja um IP é descartada.
-    /// </summary>
+    // Converte uma lista de DNS (registro, histórico) em endereços válidos e únicos. O valor NameServer do
+    // registro pode vir preenchido com caracteres nulos; qualquer coisa que não seja um IP é descartada.
     public static List<IPAddress> ParseDnsList(string? raw) =>
         (raw ?? "").Split(new[] { ',', ' ', ';', '\0', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(s => IPAddress.TryParse(s.Trim(), out var ip) ? ip : null)
@@ -197,15 +196,11 @@ public sealed class NetworkService
             .Distinct()
             .ToList();
 
-    /// <summary>
-    /// Script que limpa o DNS das duas famílias (IPv4 e IPv6) do adaptador e, se houver servidores, aplica só esses.
-    /// Set-DnsClientServerAddress -ResetServerAddresses nem sempre remove servidores estáticos (ex.: adaptadores VPN),
-    /// por isso o netsh também é usado. Lista vazia = automático (DHCP).
-    /// </summary>
-    /// <summary>
-    /// Índice atual do adaptador. O InterfaceIndex muda entre reinicializações, então o histórico localiza o adaptador
-    /// pelo ID (GUID) e, em registros antigos, pelo nome. Retorna null se o adaptador não existir mais.
-    /// </summary>
+    // Script que limpa o DNS das duas famílias (IPv4 e IPv6) do adaptador e, se houver servidores, aplica só
+    // esses. Set-DnsClientServerAddress -ResetServerAddresses nem sempre remove servidores estáticos (ex.:
+    // adaptadores VPN), por isso o netsh também é usado. Lista vazia = automático (DHCP). Índice atual do
+    // adaptador. O InterfaceIndex muda entre reinicializações, então o histórico localiza o adaptador pelo ID
+    // (GUID) e, em registros antigos, pelo nome. Retorna null se o adaptador não existir mais.
     public static int? ResolveIfIndex(string? adapterId, string? adapterName)
     {
         foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
@@ -233,7 +228,7 @@ public sealed class NetworkService
         return sb.ToString();
     }
 
-    // ------------------------------------------------------------ Ping / perda de pacotes
+    // Ping / perda de pacotes
 
     public async Task<PingStats> PingAsync(string host, int count, int intervalMs = 200, IProgress<string>? progress = null, CancellationToken ct = default)
     {
@@ -262,7 +257,7 @@ public sealed class NetworkService
         };
     }
 
-    // ------------------------------------------------------------ Diagnóstico
+    // Diagnóstico
 
     public async Task<List<DiagnosticItem>> DiagnoseAsync(IProgress<string>? progress = null, CancellationToken ct = default)
     {
@@ -355,7 +350,7 @@ public sealed class NetworkService
             : new DiagnosticItem { Name = "Winsock", Status = DiagStatus.Warning, Detail = "Provedores de terceiros: " + string.Join(", ", third), Suggestion = "Se houver falhas de conexão, considere redefinir o Winsock (requer reinicialização)." };
     }
 
-    // ------------------------------------------------------------ DNS / IP
+    // DNS / IP
 
     public Task<CommandResult> FlushDnsAsync() => CommandRunner.RunAsync("ipconfig.exe", "/flushdns", TimeSpan.FromSeconds(30));
 
@@ -420,7 +415,7 @@ public sealed class NetworkService
         return results;
     }
 
-    // ------------------------------------------------------------ TCP / Winsock / adaptador
+    // TCP / Winsock / adaptador
 
     public async Task<TcpSettings> GetTcpSettingsAsync(CancellationToken ct = default)
     {
@@ -438,7 +433,8 @@ public sealed class NetworkService
         catch { return new TcpSettings(); }
     }
 
-    /// <summary>Restaura apenas parâmetros TCP fora do padrão recomendado pela Microsoft (auto-tuning normal, RSS ativado).</summary>
+    // Restaura apenas parâmetros TCP fora do padrão recomendado pela Microsoft (auto-tuning normal, RSS
+    // ativado).
     public async Task<string> ApplyRecommendedTcpAsync(IProgress<string>? progress = null)
     {
         var current = await GetTcpSettingsAsync();
@@ -474,7 +470,7 @@ public sealed class NetworkService
         CommandRunner.RunPowerShellElevatedAsync($"Restart-NetAdapter -Name '{adapter.Name.Replace("'", "''")}' -Confirm:$false -ErrorAction Stop", TimeSpan.FromMinutes(1), live: progress);
 }
 
-/// <summary>Consulta DNS mínima via UDP para medir o tempo de resposta de um servidor específico.</summary>
+// Consulta DNS mínima via UDP para medir o tempo de resposta de um servidor específico.
 public static class DnsProbe
 {
     public static async Task<double?> QueryAsync(IPAddress server, string domain, int timeoutMs, CancellationToken ct = default)
@@ -508,10 +504,8 @@ public static class DnsProbe
     }
 }
 
-/// <summary>
-/// Conexões TCP por processo (GetExtendedTcpTable) e, quando executado como administrador,
-/// banda real por processo via estatísticas estendidas TCP (EStats, IPv4).
-/// </summary>
+// Conexões TCP por processo (GetExtendedTcpTable) e, quando executado como administrador, banda real por
+// processo via estatísticas estendidas TCP (EStats, IPv4).
 public sealed class ConnectionMonitor
 {
     private readonly Dictionary<string, (ulong inB, ulong outB)> _prev = new();

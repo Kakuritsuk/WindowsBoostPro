@@ -27,7 +27,7 @@ public sealed class CleanupCategoryVm : INotifyPropertyChanged
 
     public CleanupCategoryVm(CleanupViewModel owner) => _owner = owner;
 
-    /// <summary>Marcação da categoria inteira (null = parcial).</summary>
+    // Marcação da categoria inteira (null = parcial).
     public bool? IsSelected
     {
         get => _selected;

@@ -38,7 +38,7 @@ public sealed class HistoryData
     public DateTime? LastOptimization { get; set; }
 }
 
-/// <summary>Histórico de otimizações, comparação antes/depois e exportação de relatórios HTML/PDF.</summary>
+// Histórico de otimizações, comparação antes/depois e exportação de relatórios HTML/PDF.
 public sealed class HistoryService
 {
     public static HistoryService Current { get; } = new();
@@ -172,7 +172,7 @@ public sealed class ReportService
         return path;
     }
 
-    /// <summary>Converte o HTML em PDF usando o Microsoft Edge (presente no Windows 10/11) em modo headless.</summary>
+    // Converte o HTML em PDF usando o Microsoft Edge (presente no Windows 10/11) em modo headless.
     public async Task<(bool ok, string pathOrError)> SavePdfAsync(string htmlPath, string pdfPath)
     {
         var edge = new[]

@@ -24,10 +24,8 @@ public sealed class ChangeLog
     public List<ChangeRecord> Changes { get; set; } = new();
 }
 
-/// <summary>
-/// Sistema de restauração: toda alteração feita pelo app é registrada aqui junto com o valor anterior,
-/// com backup .reg da chave antes da modificação, e pode ser desfeita individualmente ou em lote.
-/// </summary>
+// Sistema de restauração: toda alteração feita pelo app é registrada aqui junto com o valor anterior, com
+// backup .reg da chave antes da modificação, e pode ser desfeita individualmente ou em lote.
 public sealed class ChangeTracker
 {
     public static ChangeTracker Current { get; } = new();
@@ -61,9 +59,10 @@ public sealed class ChangeTracker
         Changed?.Invoke();
     }
 
-    // ------------------------------------------------------------------ Registro
+    // Registro
 
-    /// <summary>Altera um valor do registro guardando o valor anterior para desfazer. HKLM sem admin usa reg.exe elevado.</summary>
+    // Altera um valor do registro guardando o valor anterior para desfazer. HKLM sem admin usa reg.exe
+    // elevado.
     public async Task<bool> SetRegistryValueAsync(string hive, string subKey, string name, object value,
         RegistryValueKind kind, string category, string description)
     {
@@ -171,7 +170,7 @@ public sealed class ChangeTracker
         }
     }
 
-    /// <summary>Exporta a chave para um arquivo .reg em %LocalAppData%\WindowsBoostPro\backups antes de modificá-la.</summary>
+    // Exporta a chave para um arquivo .reg em %LocalAppData%\WindowsBoostPro\backups antes de modificá-la.
     public static async Task BackupKeyAsync(string hive, string subKey)
     {
         try
@@ -186,7 +185,7 @@ public sealed class ChangeTracker
         catch (Exception ex) { Logger.Warn("Backup", "Não foi possível exportar a chave: " + ex.Message); }
     }
 
-    // ------------------------------------------------------------------ Desfazer
+    // Desfazer
 
     public async Task<(bool ok, string message)> UndoAsync(ChangeRecord rec)
     {

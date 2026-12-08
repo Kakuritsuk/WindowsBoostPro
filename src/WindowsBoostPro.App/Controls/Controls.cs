@@ -5,7 +5,7 @@ using System.Windows.Media.Animation;
 
 namespace WindowsBoostPro.App.Controls;
 
-/// <summary>Medidor circular animado (arco com gradiente) para CPU, RAM, saúde etc.</summary>
+// Medidor circular animado (arco com gradiente) para CPU, RAM, saúde etc.
 public sealed class CircularGauge : FrameworkElement
 {
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(double), typeof(CircularGauge),
@@ -65,7 +65,7 @@ public sealed class CircularGauge : FrameworkElement
     }
 }
 
-/// <summary>Gráfico de linha em tempo real com área preenchida em gradiente.</summary>
+// Gráfico de linha em tempo real com área preenchida em gradiente.
 public sealed class Sparkline : FrameworkElement
 {
     public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(nameof(Values), typeof(IReadOnlyList<double>), typeof(Sparkline),
@@ -123,7 +123,7 @@ public sealed class Sparkline : FrameworkElement
     }
 }
 
-/// <summary>ContentControl com transição suave (fade + deslocamento) ao trocar de página.</summary>
+// ContentControl com transição suave (fade + deslocamento) ao trocar de página.
 public sealed class AnimatedContentControl : ContentControl
 {
     protected override void OnContentChanged(object oldContent, object newContent)

@@ -29,8 +29,8 @@ public sealed class SystemSnapshot
     public double SystemDriveUsedPercent => SystemDriveTotal == 0 ? 0 : 100.0 * (SystemDriveTotal - SystemDriveFree) / SystemDriveTotal;
 }
 
-/// <summary>Coleta métricas reais do sistema: CPU (GetSystemTimes), RAM (GlobalMemoryStatusEx),
-/// disco/GPU/temperatura (contadores de desempenho via WMI) e tráfego de rede (estatísticas das interfaces).</summary>
+// Coleta métricas reais do sistema: CPU (GetSystemTimes), RAM (GlobalMemoryStatusEx), disco/GPU/temperatura
+// (contadores de desempenho via WMI) e tráfego de rede (estatísticas das interfaces).
 public sealed class SystemMonitorService
 {
     private ulong _prevIdle, _prevKernel, _prevUser;

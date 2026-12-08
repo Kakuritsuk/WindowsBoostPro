@@ -30,17 +30,15 @@ public sealed class StartupEntry : INotifyPropertyChanged
         set { if (_enabled != value) { _enabled = value; OnChanged(); OnChanged(nameof(StatusText)); } }
     }
     public string StatusText => Enabled ? "Ativado" : "Desativado";
-    /// <summary>Reenvia o estado à interface (ex.: quando o usuário cancela a alteração).</summary>
+    // Reenvia o estado à interface (ex.: quando o usuário cancela a alteração).
     public void NotifyEnabled() => OnChanged(nameof(Enabled));
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnChanged([CallerMemberName] string? n = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
 }
 
-/// <summary>
-/// Gerenciador de inicialização. Usa o mesmo mecanismo do Gerenciador de Tarefas (chaves StartupApproved),
-/// portanto desativar NÃO exclui a entrada e é totalmente reversível.
-/// </summary>
+// Gerenciador de inicialização. Usa o mesmo mecanismo do Gerenciador de Tarefas (chaves StartupApproved),
+// portanto desativar NÃO exclui a entrada e é totalmente reversível.
 public sealed class StartupService
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -142,7 +140,7 @@ public sealed class StartupService
         catch { return null; }
     }
 
-    /// <summary>Ativa/desativa exatamente como o Gerenciador de Tarefas (byte 0x02 = ativado, 0x03 = desativado).</summary>
+    // Ativa/desativa exatamente como o Gerenciador de Tarefas (byte 0x02 = ativado, 0x03 = desativado).
     public async Task<bool> SetEnabledAsync(StartupEntry entry, bool enabled)
     {
         var data = new byte[12];

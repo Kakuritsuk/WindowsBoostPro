@@ -5,7 +5,7 @@ using Microsoft.Win32;
 
 namespace WindowsBoostPro.Core.Infrastructure;
 
-/// <summary>Persistência simples em JSON (gravação atômica).</summary>
+// Persistência simples em JSON (gravação atômica).
 public static class JsonStore
 {
     public static readonly JsonSerializerOptions Options = new()
@@ -39,7 +39,7 @@ public static class JsonStore
     }
 }
 
-/// <summary>Consultas WMI tolerantes a falhas.</summary>
+// Consultas WMI tolerantes a falhas.
 public static class Wmi
 {
     public static List<ManagementBaseObject> Query(string query, string scope = @"root\cimv2", int timeoutSeconds = 15)

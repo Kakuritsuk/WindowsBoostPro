@@ -55,7 +55,7 @@ public sealed class RelayCommand : ICommand
     }
 }
 
-/// <summary>Comando assíncrono: executa em segundo plano sem travar a interface e impede cliques repetidos.</summary>
+// Comando assíncrono: executa em segundo plano sem travar a interface e impede cliques repetidos.
 public sealed class AsyncRelayCommand : ICommand, INotifyPropertyChanged
 {
     private readonly Func<object?, Task> _execute;
@@ -107,7 +107,7 @@ public sealed class AsyncRelayCommand : ICommand, INotifyPropertyChanged
     }
 }
 
-/// <summary>Base das páginas: título, estado de carregamento e carregamento inicial sob demanda.</summary>
+// Base das páginas: título, estado de carregamento e carregamento inicial sob demanda.
 public abstract class PageViewModel : ObservableObject
 {
     private bool _isBusy;
@@ -151,7 +151,7 @@ public abstract class PageViewModel : ObservableObject
     }
 }
 
-/// <summary>Console de saída para comandos nativos (sfc, dism, chkdsk, netsh...).</summary>
+// Console de saída para comandos nativos (sfc, dism, chkdsk, netsh...).
 public sealed class ConsoleLog : ObservableObject
 {
     private readonly System.Text.StringBuilder _sb = new();

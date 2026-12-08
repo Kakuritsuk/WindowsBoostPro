@@ -9,7 +9,7 @@ using WindowsBoostPro.Core.Services;
 
 namespace WindowsBoostPro.App.ViewModels;
 
-/// <summary>Gerenciador de serviços (usado em System Boost e Ferramentas avançadas).</summary>
+// Gerenciador de serviços (usado em System Boost e Ferramentas avançadas).
 public sealed class ServicesPanelViewModel : ObservableObject
 {
     public static ServicesPanelViewModel Shared { get; } = new();
@@ -103,7 +103,7 @@ public sealed class ServicesPanelViewModel : ObservableObject
     }
 }
 
-/// <summary>Programas instalados com dados de uso (System Boost e Ferramentas avançadas).</summary>
+// Programas instalados com dados de uso (System Boost e Ferramentas avançadas).
 public sealed class ProgramsPanelViewModel : ObservableObject
 {
     public static ProgramsPanelViewModel Shared { get; } = new();
@@ -162,7 +162,7 @@ public sealed class ProgramsPanelViewModel : ObservableObject
     }
 }
 
-/// <summary>Verificação de integridade (SFC/DISM).</summary>
+// Verificação de integridade (SFC/DISM).
 public sealed class IntegrityPanelViewModel : ObservableObject
 {
     public static IntegrityPanelViewModel Shared { get; } = new();
@@ -237,7 +237,7 @@ public sealed class IntegrityPanelViewModel : ObservableObject
     }
 }
 
-/// <summary>Unidades: análise, otimização (TRIM/desfragmentação), CHKDSK e espaço em disco.</summary>
+// Unidades: análise, otimização (TRIM/desfragmentação), CHKDSK e espaço em disco.
 public sealed class DisksPanelViewModel : ObservableObject
 {
     public static DisksPanelViewModel Shared { get; } = new();

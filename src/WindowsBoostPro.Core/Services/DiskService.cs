@@ -29,7 +29,7 @@ public sealed class FolderSize
     public string SizeText => Fmt.Bytes(Size);
 }
 
-/// <summary>Unidades, tipo de mídia, otimização (TRIM/desfragmentação via defrag.exe), CHKDSK e análise de espaço.</summary>
+// Unidades, tipo de mídia, otimização (TRIM/desfragmentação via defrag.exe), CHKDSK e análise de espaço.
 public sealed class DiskService
 {
     public List<DriveDetails> GetDrives()
@@ -68,29 +68,29 @@ public sealed class DiskService
         return list;
     }
 
-    /// <summary>Analisa a fragmentação/estado sem alterar nada.</summary>
+    // Analisa a fragmentação/estado sem alterar nada.
     public Task<CommandResult> AnalyzeAsync(string letter, IProgress<string>? live, CancellationToken ct = default) =>
         CommandRunner.RunElevatedAsync("defrag.exe", $"{letter} /A /U /V", TimeSpan.FromMinutes(30), ct, live);
 
-    /// <summary>Otimização nativa: o Windows escolhe TRIM para SSD e desfragmentação para HDD.</summary>
+    // Otimização nativa: o Windows escolhe TRIM para SSD e desfragmentação para HDD.
     public Task<CommandResult> OptimizeAsync(string letter, IProgress<string>? live, CancellationToken ct = default)
     {
         ChangeTracker.Current.Record(new ChangeRecord { Category = "Disco", Description = $"Otimização de unidade executada em {letter}", Kind = ChangeKind.Informational });
         return CommandRunner.RunElevatedAsync("defrag.exe", $"{letter} /O /U /V", TimeSpan.FromHours(3), ct, live);
     }
 
-    /// <summary>CHKDSK online somente leitura (/scan): verifica sem desmontar e sem reparar.</summary>
+    // CHKDSK online somente leitura (/scan): verifica sem desmontar e sem reparar.
     public Task<CommandResult> ChkdskScanAsync(string letter, IProgress<string>? live, CancellationToken ct = default) =>
         CommandRunner.RunElevatedAsync("chkdsk.exe", $"{letter} /scan", TimeSpan.FromHours(2), ct, live);
 
-    /// <summary>Reparo pontual (/spotfix). Na unidade do sistema é agendado para a próxima reinicialização.</summary>
+    // Reparo pontual (/spotfix). Na unidade do sistema é agendado para a próxima reinicialização.
     public Task<CommandResult> ChkdskSpotFixAsync(string letter, IProgress<string>? live, CancellationToken ct = default)
     {
         ChangeTracker.Current.Record(new ChangeRecord { Category = "Disco", Description = $"CHKDSK /spotfix solicitado em {letter}", Kind = ChangeKind.Informational });
         return CommandRunner.RunElevatedAsync("cmd.exe", $"/c echo {(System.Globalization.CultureInfo.InstalledUICulture.TwoLetterISOLanguageName == "pt" ? "S" : "Y")}| chkdsk {letter} /spotfix", TimeSpan.FromHours(2), ct, live);
     }
 
-    /// <summary>Calcula o tamanho das subpastas de primeiro nível de um caminho.</summary>
+    // Calcula o tamanho das subpastas de primeiro nível de um caminho.
     public async Task<List<FolderSize>> AnalyzeSpaceAsync(string root, IProgress<string>? progress, CancellationToken ct)
     {
         return await Task.Run(() =>
@@ -116,7 +116,7 @@ public sealed class DiskService
     }
 }
 
-/// <summary>Verificação de integridade com ferramentas nativas: SFC e DISM. Reparos só após confirmação do usuário.</summary>
+// Verificação de integridade com ferramentas nativas: SFC e DISM. Reparos só após confirmação do usuário.
 public sealed class IntegrityService
 {
     public Task<CommandResult> SfcVerifyAsync(IProgress<string>? live, CancellationToken ct = default) =>
@@ -155,7 +155,7 @@ public sealed class RestorePointInfo
     public string Type { get; init; } = "";
 }
 
-/// <summary>Pontos de restauração do sistema (System Restore).</summary>
+// Pontos de restauração do sistema (System Restore).
 public sealed class RestorePointService
 {
     public async Task<(List<RestorePointInfo> points, string? error)> ListAsync()
@@ -181,7 +181,8 @@ public sealed class RestorePointService
         return (list.OrderByDescending(p => p.Created).ToList(), null);
     }
 
-    /// <summary>Cria um ponto de restauração. Ignora temporariamente o limite de 1 ponto/24h do Windows e o restaura em seguida.</summary>
+    // Cria um ponto de restauração. Ignora temporariamente o limite de 1 ponto/24h do Windows e o restaura em
+    // seguida.
     public async Task<(bool ok, string message)> CreateAsync(string description, IProgress<string>? progress = null)
     {
         progress?.Report("Criando ponto de restauração do sistema...");

@@ -16,10 +16,8 @@ public sealed class SpeedTestResult
     public string Server { get; init; } = "speed.cloudflare.com";
 }
 
-/// <summary>
-/// Teste de velocidade real usando os endpoints públicos de medição da Cloudflare.
-/// Mede a capacidade disponível no momento — não altera a velocidade contratada.
-/// </summary>
+// Teste de velocidade real usando os endpoints públicos de medição da Cloudflare. Mede a capacidade
+// disponível no momento - não altera a velocidade contratada.
 public sealed class SpeedTestService
 {
     private const string Base = "https://speed.cloudflare.com";

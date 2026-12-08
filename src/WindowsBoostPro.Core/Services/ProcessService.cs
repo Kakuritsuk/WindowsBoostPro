@@ -42,10 +42,10 @@ public sealed class LeakSuspect
     public string GrowthText => $"+{Fmt.Bytes(CurrentBytes - StartBytes)} ({MbPerMinute:0.0} MB/min)";
 }
 
-/// <summary>Processos, CPU por processo, detecção de possíveis vazamentos de memória e encerramento seguro.</summary>
+// Processos, CPU por processo, detecção de possíveis vazamentos de memória e encerramento seguro.
 public sealed class ProcessService
 {
-    /// <summary>Processos que nunca podem ser encerrados pelo app (derrubariam o Windows ou a proteção).</summary>
+    // Processos que nunca podem ser encerrados pelo app (derrubariam o Windows ou a proteção).
     public static readonly HashSet<string> Critical = new(StringComparer.OrdinalIgnoreCase)
     {
         "System", "Idle", "Registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "lsaiso", "svchost", "dwm",
@@ -58,7 +58,7 @@ public sealed class ProcessService
     private readonly Dictionary<int, List<(DateTime t, long bytes)>> _memHistory = new();
     private static readonly string WinDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
-    /// <summary>Lista processos com uso de CPU calculado desde a amostra anterior.</summary>
+    // Lista processos com uso de CPU calculado desde a amostra anterior.
     public List<ProcessEntry> GetProcesses()
     {
         var now = DateTime.Now;
@@ -107,7 +107,7 @@ public sealed class ProcessService
         return list;
     }
 
-    /// <summary>Agrupa por nome do executável (ex.: todos os processos do Chrome juntos).</summary>
+    // Agrupa por nome do executável (ex.: todos os processos do Chrome juntos).
     public static List<ProcessEntry> Group(IEnumerable<ProcessEntry> processes) =>
         processes.GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Select(g =>
         {
@@ -121,7 +121,8 @@ public sealed class ProcessService
             };
         }).ToList();
 
-    /// <summary>Aplicativos do usuário rodando sem janela, fora da pasta do Windows (candidatos a encerrar ou remover da inicialização).</summary>
+    // Aplicativos do usuário rodando sem janela, fora da pasta do Windows (candidatos a encerrar ou remover
+    // da inicialização).
     public static List<ProcessEntry> BackgroundUserApps(IEnumerable<ProcessEntry> grouped)
     {
         var session = Process.GetCurrentProcess().SessionId;
@@ -129,7 +130,7 @@ public sealed class ProcessService
             .OrderByDescending(p => p.WorkingSet).ToList();
     }
 
-    /// <summary>Registra amostras de memória privada e aponta processos com crescimento contínuo.</summary>
+    // Registra amostras de memória privada e aponta processos com crescimento contínuo.
     public (List<LeakSuspect> suspects, int samples) TrackLeaks(IEnumerable<ProcessEntry> processes, int windowSamples = 30)
     {
         var now = DateTime.Now;
@@ -164,7 +165,7 @@ public sealed class ProcessService
         return (suspects.OrderByDescending(s => s.MbPerMinute).ToList(), samples);
     }
 
-    /// <summary>Encerra processos escolhidos pelo usuário. Processos críticos são recusados.</summary>
+    // Encerra processos escolhidos pelo usuário. Processos críticos são recusados.
     public static (int killed, List<string> errors) Kill(IEnumerable<int> pids, bool graceful = true)
     {
         int killed = 0;
@@ -187,10 +188,8 @@ public sealed class ProcessService
         return (killed, errors);
     }
 
-    /// <summary>
-    /// Esvazia a lista de memória "standby" (cache). AVANÇADO: o Windows já libera esse cache automaticamente;
-    /// útil apenas em casos específicos (ex.: travadas em jogos com pouca RAM). Requer administrador.
-    /// </summary>
+    // Esvazia a lista de memória "standby" (cache). AVANÇADO: o Windows já libera esse cache automaticamente;
+    // útil apenas em casos específicos (ex.: travadas em jogos com pouca RAM). Requer administrador.
     public static (bool ok, string message) PurgeStandbyList()
     {
         if (!AdminHelper.IsAdmin) return (false, "Requer executar o Windows Boost Pro como administrador.");

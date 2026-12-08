@@ -8,7 +8,7 @@ using WindowsBoostPro.Core.Services;
 
 namespace WindowsBoostPro.App.Services;
 
-/// <summary>Instâncias compartilhadas dos serviços do núcleo.</summary>
+// Instâncias compartilhadas dos serviços do núcleo.
 public static class AppServices
 {
     public static SystemMonitorService Monitor { get; } = new();
@@ -33,7 +33,7 @@ public static class AppServices
     public static MonitorHub Hub { get; } = new();
     public static WindowsVersionInfo WindowsVersion { get; } = SystemInfo.GetWindowsVersion();
 
-    /// <summary>Cria ponto de restauração antes de alterações relevantes, se habilitado nas configurações.</summary>
+    // Cria ponto de restauração antes de alterações relevantes, se habilitado nas configurações.
     public static async Task<bool> EnsureRestorePointAsync(string description)
     {
         if (!Settings.Settings.CreateRestorePoint) return true;
@@ -46,7 +46,7 @@ public static class AppServices
     }
 }
 
-/// <summary>Amostragem contínua (1 s) das métricas do sistema, com histórico para gráficos.</summary>
+// Amostragem contínua (1 s) das métricas do sistema, com histórico para gráficos.
 public sealed class MonitorHub : ObservableObject
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -127,7 +127,7 @@ public sealed class ToastItem
     public string Glyph => Kind switch { ToastKind.Success => "", ToastKind.Warning => "", ToastKind.Error => "", _ => "" };
 }
 
-/// <summary>Notificações visuais (toasts) no canto da janela.</summary>
+// Notificações visuais (toasts) no canto da janela.
 public static class Notify
 {
     public static ObservableCollection<ToastItem> Items { get; } = new();
@@ -154,7 +154,7 @@ public static class Notify
     }
 }
 
-/// <summary>Diálogos de confirmação no estilo do aplicativo.</summary>
+// Diálogos de confirmação no estilo do aplicativo.
 public static class Dialogs
 {
     public static bool Confirm(string title, string message, string confirmText = "Confirmar", bool danger = false, string cancelText = "Cancelar")
