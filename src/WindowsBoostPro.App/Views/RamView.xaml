@@ -1,0 +1,260 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.RamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WindowsBoostPro.App.Controls">
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Background="{DynamicResource HeroBackground}" Padding="26">
+                    <StackPanel Orientation="Horizontal">
+                        <Grid Width="180" Height="180">
+                            <c:CircularGauge Value="{Binding S.RamPercent}" Thickness="14" Stroke="{DynamicResource AccentGradient}" Track="{DynamicResource TrackBrush}"/>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding S.RamPercent, StringFormat={}{0:0}%}" FontSize="42" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="EM USO" Style="{StaticResource Overline}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Margin="26,0,0,0" VerticalAlignment="Center" Width="230">
+                            <TextBlock Text="Em uso" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{Binding UsedText}" FontSize="20" FontWeight="Bold"/>
+                            <TextBlock Text="Disponível" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+                            <TextBlock Text="{Binding AvailableText}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0"><Run Text="Total: "/><Run Text="{Binding TotalText, Mode=OneWay}"/><Run Text="  •  Cache: "/><Run Text="{Binding CacheText, Mode=OneWay}"/></TextBlock>
+                            <TextBlock Style="{StaticResource Caption}"><Run Text="Comprometida: "/><Run Text="{Binding CommitText, Mode=OneWay}"/></TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <TextBlock Text="Histórico de consumo" Style="{StaticResource H2}"/>
+                            <TextBlock Text="últimos 90 s" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <c:Sparkline Grid.Row="1" Values="{Binding History}" LineBrush="{DynamicResource Accent2Brush}" PointsCount="90" Margin="0,12,0,0" MinHeight="90"/>
+                        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                            <TextBlock Text="Última hora (amostra a cada 10 s)" Style="{StaticResource Caption}"/>
+                            <c:Sparkline Values="{Binding LongHistory}" LineBrush="{DynamicResource AccentBrush}" PointsCount="360" Height="44" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ===== Limpeza do cache de memória ===== -->
+            <Border Style="{StaticResource Card}" Background="{DynamicResource HeroBackground}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="LIMPEZA DO CACHE DE MEMÓRIA" Style="{StaticResource Overline}"/>
+                        <UniformGrid Columns="4" Margin="0,10,0,0">
+                            <StackPanel><TextBlock Text="Cache (standby)" Style="{StaticResource Caption}"/><TextBlock Text="{Binding StandbyText}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource Accent2Brush}"/></StackPanel>
+                            <StackPanel><TextBlock Text="Modificada (a gravar)" Style="{StaticResource Caption}"/><TextBlock Text="{Binding ModifiedText}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}"/></StackPanel>
+                            <StackPanel><TextBlock Text="Livre" Style="{StaticResource Caption}"/><TextBlock Text="{Binding FreeText}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/></StackPanel>
+                            <StackPanel><TextBlock Text="Disponível" Style="{StaticResource Caption}"/><TextBlock Text="{Binding AvailableText}" FontSize="22" FontWeight="Bold"/></StackPanel>
+                        </UniformGrid>
+                        <ProgressBar Value="{Binding StandbyPercent, Mode=OneWay}" Maximum="100" Margin="0,12,0,0" ToolTip="Parte da RAM ocupada por cache"/>
+                        <TextBlock Text="{Binding CleanResult}" Style="{StaticResource Body}" Foreground="{DynamicResource AccentBrush}" Margin="0,10,0,0" Visibility="{Binding CleanResult, Converter={StaticResource NullToVis}}"/>
+                        <TextBlock Style="{StaticResource Caption}" FontSize="11" Margin="0,8,0,0"
+                                   Text="Esvazia de verdade o cache de arquivos/programas que o Windows guarda na RAM (mesma técnica do RAMMap da Microsoft). O Windows recria o cache conforme o uso. Pede permissão de administrador."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="24,0,0,0">
+                        <Button Style="{StaticResource HeroButton}" Command="{Binding CleanCacheCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE950;" Style="{StaticResource Icon}" Foreground="White" FontSize="18"/>
+                                <TextBlock Text="LIMPAR CACHE DA RAM" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Fechar selecionados + limpar cache" Style="{StaticResource GhostButton}" HorizontalAlignment="Center" Margin="0,10,0,0" Command="{Binding FreeAllCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ===== Programas desnecessários em execução ===== -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Margin="0,0,380,0">
+                            <TextBlock Text="Programas desnecessários em execução" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding UselessSummary}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                            <TextBlock Style="{StaticResource Caption}" FontSize="11" Margin="0,2,0,0" Text="Atualizadores, launchers sem jogo aberto, apps de comunicação/mídia minimizados e programas ociosos. Antivírus, drivers, hardware e processos do Windows nunca aparecem aqui."/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <TextBlock Text="{Binding SelectedUselessText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button Content="Analisar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding AnalyzeUselessCommand}"/>
+                            <Button Content="Fechar selecionados" Style="{StaticResource DangerButton}" Command="{Binding CloseUselessCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar IsIndeterminate="True" Height="3" Margin="0,10,0,0" Visibility="{Binding IsAnalyzing, Converter={StaticResource BoolToVis}}"/>
+                    <DataGrid ItemsSource="{Binding Useless}" Height="330" Margin="0,12,0,0" RowHeight="50">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="44">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate><CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="PROGRAMA" Width="1.6*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" ToolTip="{Binding Process.Path}">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource CellText}" FontWeight="SemiBold"/>
+                                            <TextBlock Style="{StaticResource CellDim}" FontSize="11"><Run Text="{Binding CategoryText, Mode=OneWay}"/><Run Text="{Binding RunningForText, Mode=OneWay, StringFormat=' • aberto há {0}'}"/></TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="RAM" Binding="{Binding MemoryText}" Width="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="70" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="MOTIVO" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Reason}" Style="{StaticResource CellText}" FontSize="12" ToolTip="{Binding Reason}"/>
+                                            <TextBlock Text="{Binding Advice}" Style="{StaticResource CellDim}" FontSize="11"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="INICIA COM O WINDOWS" Width="190">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StartupText}" VerticalAlignment="Center" Width="34"/>
+                                            <Button Content="Tirar da inicialização" Style="{StaticResource GhostButton}" FontSize="12" Visibility="{Binding InStartup, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.DisableStartupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Sugestões para reduzir o consumo" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Suggestions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                    <TextBlock Text="&#xE82F;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource Body}" MaxWidth="1000"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Processos que mais consomem RAM" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Agrupados por aplicativo. Marque os que deseja encerrar — processos críticos do Windows não podem ser selecionados." Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="0,0,8,0" ToolTip="Filtrar"/>
+                            <Button Content="Atualizar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding RefreshCommand}"/>
+                            <Button Content="Encerrar selecionados" Style="{StaticResource DangerButton}" Command="{Binding KillSelectedCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding Processes}" Height="380" Margin="0,12,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="44">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsCritical, Converter={StaticResource InvBool}}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="APLICATIVO" Width="2*" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DisplayName}" Style="{StaticResource CellText}" FontWeight="SemiBold"/>
+                                            <TextBlock Style="{StaticResource CellDim}" FontSize="11"><Run Text="{Binding Kind, Mode=OneWay}"/><Run Text=" • "/><Run Text="{Binding Count, Mode=OneWay}"/><Run Text=" processo(s)"/></TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="MEMÓRIA (CONJUNTO DE TRABALHO)" Binding="{Binding WorkingSetText}" Width="*" SortMemberPath="WorkingSet" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="PRIVADA" Binding="{Binding PrivateText}" Width="*" SortMemberPath="PrivateBytes" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="80" SortMemberPath="CpuPercent" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="&#xE711;" FontFamily="{StaticResource IconFont}" Style="{StaticResource GhostButton}" Foreground="{DynamicResource DangerBrush}" ToolTip="Encerrar"
+                                                Command="{Binding DataContext.KillOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Visibility="{Binding IsCritical, Converter={StaticResource InvBoolToVis}}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Aplicativos em segundo plano" Style="{StaticResource H2}"/>
+                        <TextBlock Text="Programas seus rodando sem janela. Se não precisa deles, encerre ou desative na Inicialização." Style="{StaticResource Caption}" Margin="0,4,0,10"/>
+                        <ItemsControl ItemsSource="{Binding BackgroundApps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,10,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding WorkingSetText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="Gerenciar inicialização ›" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="-10,8,0,0" Command="{Binding OpenPageCommand}" CommandParameter="Startup"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Possíveis vazamentos de memória" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding LeakStatus}" Style="{StaticResource Caption}" Margin="0,4,0,10"/>
+                            <ItemsControl ItemsSource="{Binding Leaks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding GrowthText}" HorizontalAlignment="Right" Foreground="{DynamicResource WarningBrush}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

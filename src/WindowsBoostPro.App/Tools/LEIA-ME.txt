@@ -1,0 +1,15 @@
+PASTA DE FERRAMENTAS OPCIONAIS — Windows Boost Pro
+====================================================
+
+Medição de FPS (Gamer Boost)
+----------------------------
+O Windows não oferece uma API pública simples para ler o FPS de qualquer jogo.
+O Windows Boost Pro usa o Intel PresentMon (gratuito, código aberto, licença MIT),
+que lê os eventos de apresentação de quadros (ETW) do próprio Windows.
+
+1. Baixe o PresentMon em: https://github.com/GameTechDev/PresentMon/releases
+   (arquivo "PresentMon-<versão>-x64.exe" — a versão de linha de comando)
+2. Copie o arquivo para esta pasta (Tools). O nome deve começar com "PresentMon".
+3. Execute o Windows Boost Pro como administrador e inicie o monitor de FPS no Gamer Boost.
+
+Sem o PresentMon, o Gamer Boost continua monitorando CPU, GPU e RAM normalmente.

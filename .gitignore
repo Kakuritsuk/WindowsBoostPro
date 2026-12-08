@@ -1,0 +1,9 @@
+﻿bin/
+obj/
+dist/
+*.user
+.vs/
+
+# notas locais de teste
+docs/TESTE-VM.md
+tools/vm-teste.ps1

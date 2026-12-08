@@ -1,0 +1,140 @@
+<Window x:Class="WindowsBoostPro.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:WindowsBoostPro.App.Controls"
+        Title="Windows Boost Pro" Width="1360" Height="860" MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="{DynamicResource Bg0Brush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        Icon="Assets/app.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="256"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Brilho decorativo -->
+        <Ellipse Grid.Column="1" Width="700" Height="500" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-220,-200,0" Fill="{DynamicResource GlowBrush}" IsHitTestVisible="False"/>
+
+        <!-- ===== Barra lateral ===== -->
+        <Border Background="{DynamicResource Bg1Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,22,0,26">
+                    <Image Source="Assets/logo.png" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Windows Boost" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="PRO" FontSize="11" FontWeight="Black" Foreground="{DynamicResource AccentGradientH}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,18">
+                    <Border CornerRadius="12" Padding="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAdmin}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding AdminText}" Margin="8,0,0,0" FontWeight="SemiBold" FontSize="12"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding WindowsText}" Style="{StaticResource Caption}" FontSize="11" Margin="0,6,0,0"/>
+                            <Button Content="Executar como administrador" Style="{StaticResource GhostButton}" FontSize="12" HorizontalAlignment="Left" Margin="-10,6,0,-6"
+                                    Command="{Binding RestartAsAdminCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource InvBoolToVis}}"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding VersionText}" Style="{StaticResource Caption}" FontSize="11" Margin="4,10,0,0"/>
+                </StackPanel>
+
+                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}" SelectedItem="{Binding Selected}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="16" Width="22"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                <TextBlock Text="{Binding Title}" Margin="12,0,0,0" FontSize="13.5" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Conteúdo ===== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Barra de título -->
+            <Grid Height="88" Margin="28,0,8,0">
+                <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,10">
+                    <TextBlock Text="{Binding CurrentPage.Title}" Style="{StaticResource H1}"/>
+                    <TextBlock Text="{Binding CurrentPage.Subtitle}" Style="{StaticResource Caption}" FontSize="13" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource ChromeButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Minimizar"/>
+                    <Button Style="{StaticResource ChromeButton}" x:Name="MaxButton" Content="&#xE922;" Click="Maximize_Click" ToolTip="Maximizar"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fechar"/>
+                </StackPanel>
+            </Grid>
+
+            <c:AnimatedContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False"/>
+        </Grid>
+
+        <!-- ===== Notificações ===== -->
+        <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,24" Width="360">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{Binding Kind, Converter={StaticResource ToastBrush}}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,8,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" Color="Black"/>
+                        </Border.Effect>
+                        <Border.RenderTransform>
+                            <TranslateTransform X="0"/>
+                        </Border.RenderTransform>
+                        <Border.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="380" To="0" Duration="0:0:0.35">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Border.Triggers>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="18" VerticalAlignment="Top" Margin="0,1,12,0" Foreground="{Binding Kind, Converter={StaticResource ToastBrush}}"/>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Message}" Style="{StaticResource Caption}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Style="{StaticResource ChromeButton}" Width="26" Height="26" Content="&#xE711;" VerticalAlignment="Top"
+                                    Command="{Binding DataContext.DismissToastCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</Window>

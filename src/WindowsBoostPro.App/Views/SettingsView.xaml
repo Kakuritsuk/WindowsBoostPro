@@ -1,0 +1,134 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WindowsBoostPro.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="SettingRow" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,14"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Geral" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel><TextBlock Text="Iniciar com o Windows" FontWeight="SemiBold"/><TextBlock Text="Abre o Windows Boost Pro ao entrar na sua conta." Style="{StaticResource Caption}"/></StackPanel>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding RunAtStartup}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel><TextBlock Text="Iniciar minimizado" FontWeight="SemiBold"/><TextBlock Text="Quando iniciado junto com o Windows." Style="{StaticResource Caption}"/></StackPanel>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding StartMinimized}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel><TextBlock Text="Tema" FontWeight="SemiBold"/><TextBlock Text="Escuro é o padrão." Style="{StaticResource Caption}"/></StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <RadioButton Style="{StaticResource PillRadio}" Content="Escuro" GroupName="theme" IsChecked="{Binding IsDark}"/>
+                                    <RadioButton Style="{StaticResource PillRadio}" Content="Claro" GroupName="theme" IsChecked="{Binding IsLight}" Margin="0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel><TextBlock Text="Idioma" FontWeight="SemiBold"/><TextBlock Text="Interface e relatórios." Style="{StaticResource Caption}"/></StackPanel>
+                                <ComboBox Width="200" HorizontalAlignment="Right" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}" BorderThickness="0">
+                            <Grid>
+                                <StackPanel><TextBlock Text="Notificações" FontWeight="SemiBold"/><TextBlock Text="Avisos de conclusão. Erros e alertas sempre são exibidos." Style="{StaticResource Caption}"/></StackPanel>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding Notifications}"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Segurança das alterações" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel Margin="0,0,60,0"><TextBlock Text="Criar ponto de restauração" FontWeight="SemiBold"/><TextBlock Text="Antes de alterações relevantes (serviços, DNS, inicialização de todos os usuários, otimização rápida)." Style="{StaticResource Caption}"/></StackPanel>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding CreateRestorePoint}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel Margin="0,0,150,0"><TextBlock Text="Restaurar configurações anteriores" FontWeight="SemiBold"/><TextBlock Text="Veja e desfaça cada alteração feita pelo app." Style="{StaticResource Caption}"/></StackPanel>
+                                <Button Content="Abrir alterações" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Command="{Binding GoToChangesCommand}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <StackPanel Margin="0,0,150,0"><TextBlock Text="Backups das configurações" FontWeight="SemiBold"/><TextBlock Text="Arquivos .reg exportados antes de cada modificação." Style="{StaticResource Caption}"/></StackPanel>
+                                <Button Content="Abrir backups" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Command="{Binding OpenBackupsCommand}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}" BorderThickness="0">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Margin="0,0,150,0"><TextBlock Text="Atualizações do programa" FontWeight="SemiBold"/><TextBlock Text="Verifica automaticamente ao abrir as Configurações." Style="{StaticResource Caption}"/></StackPanel>
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding CheckUpdates}"/>
+                                </Grid>
+                                <TextBlock Text="URL do manifesto de atualização (JSON)" Style="{StaticResource Caption}" Margin="0,10,0,4"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Text="{Binding UpdateUrl, UpdateSourceTrigger=LostFocus}" Width="300"/>
+                                    <Button Content="Verificar agora" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Command="{Binding CheckUpdatesCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Histórico de otimizações" Style="{StaticResource H2}"/>
+                        <Button Content="Limpar histórico" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Command="{Binding ClearHistoryCommand}"/>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding History}" IsReadOnly="True" Height="240" Margin="0,10,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Time, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="140"/>
+                            <DataGridTextColumn Header="OPERAÇÃO" Binding="{Binding Title}" Width="1.3*"/>
+                            <DataGridTextColumn Header="RESULTADO" Binding="{Binding Result}" Width="2*"/>
+                            <DataGridTextColumn Header="LIBERADO" Binding="{Binding FreedText}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Logs de operações" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Content="Atualizar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding RefreshLogCommand}"/>
+                            <Button Content="Abrir pasta de logs" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding OpenLogsCommand}"/>
+                            <Button Content="Pasta de dados" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDataCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBox Style="{StaticResource ConsoleBox}" Height="260" Margin="0,12,0,0" Text="{Binding LogText, Mode=OneWay}" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" c:TextBoxBehaviors.AutoScroll="True"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding VersionText}" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,4,0,10"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

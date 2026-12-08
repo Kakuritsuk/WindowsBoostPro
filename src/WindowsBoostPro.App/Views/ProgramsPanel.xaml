@@ -1,0 +1,54 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.ProgramsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}">
+        <StackPanel>
+            <TextBlock Text="Programas instalados" Style="{StaticResource H2}"/>
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+            <TextBlock Style="{StaticResource Caption}" FontSize="11" Margin="0,2,0,0" Text="'Último uso' vem do histórico de execução que o próprio Windows Explorer registra (UserAssist). Programas iniciados por serviços ou outros apps podem aparecer sem registro."/>
+            <WrapPanel Margin="0,14,0,0">
+                <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Width="260" Margin="0,0,12,0" ToolTip="Filtrar por nome ou editor"/>
+                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Somente pouco utilizados" IsChecked="{Binding OnlyRarelyUsed}" Margin="0,0,16,0"/>
+                <Button Content="Atualizar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding RefreshCommand}"/>
+                <Button Content="Abrir pasta" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding OpenLocationCommand}"/>
+                <Button Content="Desinstalar..." Style="{StaticResource DangerButton}" Command="{Binding UninstallCommand}"/>
+            </WrapPanel>
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,10,0,0" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+            <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" IsReadOnly="True" Height="470" Margin="0,10,0,0">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="PROGRAMA" Width="2*" SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource CellText}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Publisher}" Style="{StaticResource CellDim}" FontSize="11"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="VERSÃO" Binding="{Binding Version}" Width="110"/>
+                    <DataGridTextColumn Header="INSTALADO" Binding="{Binding InstallDateText}" Width="100" SortMemberPath="InstallDate"/>
+                    <DataGridTextColumn Header="TAMANHO" Binding="{Binding SizeText}" Width="100" SortMemberPath="SizeBytes"/>
+                    <DataGridTemplateColumn Header="ÚLTIMO USO" Width="1.2*" SortMemberPath="LastUsed">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding UsageText}" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRarelyUsed}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="ESCOPO" Binding="{Binding Scope}" Width="120"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </Border>
+</UserControl>

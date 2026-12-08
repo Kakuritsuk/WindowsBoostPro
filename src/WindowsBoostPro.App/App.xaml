@@ -1,0 +1,34 @@
+<Application x:Class="WindowsBoostPro.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:WindowsBoostPro.App.ViewModels"
+             xmlns:v="clr-namespace:WindowsBoostPro.App.Views"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Colors.Dark.xaml"/>
+                <ResourceDictionary Source="Themes/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:QuickOptimizeViewModel}"><v:QuickOptimizeView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:InternetViewModel}"><v:InternetView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SystemBoostViewModel}"><v:SystemBoostView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RamViewModel}"><v:RamView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GamerViewModel}"><v:GamerView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:StartupViewModel}"><v:StartupView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CleanupViewModel}"><v:CleanupView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PrivacyViewModel}"><v:PrivacyView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AdvancedViewModel}"><v:AdvancedView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView/></DataTemplate>
+
+            <!-- Sub-ViewModels compartilhados -->
+            <DataTemplate DataType="{x:Type vm:ServicesPanelViewModel}"><v:ServicesPanel/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProgramsPanelViewModel}"><v:ProgramsPanel/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:IntegrityPanelViewModel}"><v:IntegrityPanel/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DisksPanelViewModel}"><v:DisksPanel/></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

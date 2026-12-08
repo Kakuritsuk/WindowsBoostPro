@@ -1,0 +1,193 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.AdvancedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WindowsBoostPro.App.Controls">
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel>
+            <Border Style="{StaticResource BusyPanel}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding BusyText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <TabControl SelectedIndex="{Binding SelectedTab}">
+                <!-- Ferramentas -->
+                <TabItem Header="Ferramentas">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Tools}" Margin="0,0,-16,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding Command}" Margin="0,0,16,16" Cursor="Hand" FocusVisualStyle="{x:Null}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="bd" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <StackPanel>
+                                            <Border Style="{StaticResource IconBadge}" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource H3}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Style="{StaticResource Card}" Visibility="{Binding Log.Text, Converter={StaticResource NullToVis}}">
+                            <TextBox Style="{StaticResource ConsoleBox}" Height="100" Text="{Binding Log.Text, Mode=OneWay}" c:TextBoxBehaviors.AutoScroll="True"/>
+                        </Border>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- Processos -->
+                <TabItem Header="Processos">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Gerenciador de processos" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="Atualizado a cada 3 s. Processos críticos do Windows não podem ser encerrados." Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <TextBox Text="{Binding ProcessFilter, UpdateSourceTrigger=PropertyChanged}" Width="220" ToolTip="Filtrar por nome ou PID"/>
+                                    <Button Content="Abrir local" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Command="{Binding OpenProcessLocationCommand}"/>
+                                    <Button Content="Encerrar" Style="{StaticResource DangerButton}" Margin="8,0,0,0" Command="{Binding KillProcessCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                            <DataGrid ItemsSource="{Binding ProcessView}" SelectedItem="{Binding SelectedProcess}" IsReadOnly="True" Height="540" Margin="0,12,0,0" RowHeight="34">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="NOME" Binding="{Binding Name}" Width="1.2*"/>
+                                    <DataGridTextColumn Header="DESCRIÇÃO" Binding="{Binding Description}" Width="1.5*"/>
+                                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                                    <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="70" SortMemberPath="CpuPercent"/>
+                                    <DataGridTextColumn Header="MEMÓRIA" Binding="{Binding WorkingSetText}" Width="100" SortMemberPath="WorkingSet"/>
+                                    <DataGridTextColumn Header="TIPO" Binding="{Binding Kind}" Width="130"/>
+                                    <DataGridTextColumn Header="CAMINHO" Binding="{Binding Path}" Width="2*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+                <TabItem Header="Serviços">
+                    <ContentControl Content="{Binding ServicesPanel}"/>
+                </TabItem>
+
+                <TabItem Header="Programas">
+                    <ContentControl Content="{Binding ProgramsPanel}"/>
+                </TabItem>
+
+                <!-- Hardware -->
+                <TabItem Header="Hardware">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Informações completas do hardware" Style="{StaticResource H2}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="Copiar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding CopyHardwareCommand}"/>
+                                    <Button Content="Atualizar" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshHardwareCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding HardwareView}" Margin="0,8,0,0">
+                                <ItemsControl.GroupStyle>
+                                    <GroupStyle>
+                                        <GroupStyle.HeaderTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Overline}" Foreground="{DynamicResource AccentBrush}" Margin="0,16,0,6"/>
+                                            </DataTemplate>
+                                        </GroupStyle.HeaderTemplate>
+                                    </GroupStyle>
+                                </ItemsControl.GroupStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="260"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Caption}" FontSize="13"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+                <!-- Sistema e monitor -->
+                <TabItem Header="Sistema e monitor">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="SISTEMA" Style="{StaticResource Overline}"/>
+                                    <TextBlock Text="{Binding Windows.ProductName}" Style="{StaticResource H2}" Margin="0,4,0,0"/>
+                                    <TextBlock Style="{StaticResource Caption}"><Run Text="Versão "/><Run Text="{Binding Windows.DisplayVersion, Mode=OneWay}"/><Run Text=" • Build "/><Run Text="{Binding Windows.FullBuild, Mode=OneWay}"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="EDIÇÃO / ARQUITETURA" Style="{StaticResource Overline}"/>
+                                    <TextBlock Style="{StaticResource H2}" Margin="0,4,0,0"><Run Text="{Binding Windows.Edition, Mode=OneWay}"/><Run Text=" • "/><Run Text="{Binding Windows.Architecture, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock Text="{Binding Windows.InstallDate, StringFormat='Instalado em {0:dd/MM/yyyy}'}" Style="{StaticResource Caption}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="COMPATIBILIDADE" Style="{StaticResource Overline}"/>
+                                    <TextBlock Text="{Binding Windows.Limitations}" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <UniformGrid Columns="2" Margin="0,0,-16,0">
+                            <c:MetricCard Margin="0,0,16,16" Header="CPU" Glyph="&#xE9F5;" ValueText="{Binding S.CpuPercent, StringFormat={}{0:0}%}" Detail="Uso total" Percent="{Binding S.CpuPercent}" Values="{Binding CpuHistory}" Accent="{DynamicResource AccentBrush}"/>
+                            <c:MetricCard Margin="0,0,16,16" Header="Memória" Glyph="&#xE950;" ValueText="{Binding S.RamPercent, StringFormat={}{0:0}%}" Detail="Uso de RAM" Percent="{Binding S.RamPercent}" Values="{Binding RamHistory}" Accent="{DynamicResource Accent2Brush}"/>
+                            <c:MetricCard Margin="0,0,16,16" Header="GPU" Glyph="&#xE7F4;" ValueText="{Binding S.GpuPercent, StringFormat={}{0:0}%, TargetNullValue=N/D}" Detail="Motor 3D" Percent="{Binding S.GpuPercent, TargetNullValue=0}" Values="{Binding GpuHistory}" Accent="{DynamicResource SuccessBrush}"/>
+                            <c:MetricCard Margin="0,0,16,16" Header="Disco" Glyph="&#xEDA2;" ValueText="{Binding S.DiskActivityPercent, StringFormat={}{0:0}%, TargetNullValue=N/D}" Detail="{Binding TempText, StringFormat='Temperatura: {0}'}" Percent="{Binding S.DiskActivityPercent, TargetNullValue=0}" Values="{Binding DiskHistory}" Accent="{DynamicResource Accent3Brush}"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </TabItem>
+
+                <!-- Pontos de restauração -->
+                <TabItem Header="Pontos de restauração">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Pontos de restauração do sistema" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="Criados automaticamente antes de alterações relevantes (configurável). Use o assistente do Windows para restaurar." Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <Button Content="Configurar proteção" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding OpenProtectionCommand}"/>
+                                    <Button Content="Restaurar..." Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding OpenRestoreWizardCommand}"/>
+                                    <Button Content="Criar ponto agora" Style="{StaticResource PrimaryButton}" Command="{Binding CreateRestoreCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{Binding RestoreError}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarningBrush}" Margin="0,10,0,0" Visibility="{Binding RestoreError, Converter={StaticResource NullToVis}}"/>
+                            <DataGrid ItemsSource="{Binding RestorePoints}" IsReadOnly="True" Height="380" Margin="0,12,0,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nº" Binding="{Binding Sequence}" Width="60"/>
+                                    <DataGridTextColumn Header="DATA" Binding="{Binding Created, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="150"/>
+                                    <DataGridTextColumn Header="DESCRIÇÃO" Binding="{Binding Description}" Width="2*"/>
+                                    <DataGridTextColumn Header="TIPO" Binding="{Binding Type}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

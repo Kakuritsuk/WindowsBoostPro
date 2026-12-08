@@ -1,0 +1,78 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.ServicesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="Serviços do Windows" Style="{StaticResource H2}"/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="Serviços essenciais e de segurança (Defender, Firewall, Windows Update, rede...) são protegidos e não podem ser alterados. Recomendações só aparecem para serviços opcionais em 'Automático'."/>
+                    </StackPanel>
+                </Grid>
+                <WrapPanel Margin="0,14,0,0">
+                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Width="260" Margin="0,0,12,0" ToolTip="Filtrar por nome"/>
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding OnlyRecommended}" Margin="0,0,16,0">
+                        <TextBlock><Run Text="Somente recomendados ("/><Run Text="{Binding RecommendedCount, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                    </CheckBox>
+                    <Button Content="Atualizar" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}"/>
+                </WrapPanel>
+                <ProgressBar IsIndeterminate="True" Height="3" Margin="0,10,0,0" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+                <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" IsReadOnly="True" Height="430" Margin="0,10,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="SERVIÇO" Width="1.6*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource CellText}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource CellDim}" FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="STATUS" Binding="{Binding StateText}" Width="110"/>
+                        <DataGridTextColumn Header="INICIALIZAÇÃO" Binding="{Binding StartModeText}" Width="160"/>
+                        <DataGridTemplateColumn Header="RECOMENDAÇÃO" Width="1.6*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <TextBlock Text="{Binding ProtectionText}" Style="{StaticResource CellDim}" Foreground="{DynamicResource SuccessBrush}"/>
+                                        <StackPanel Orientation="Horizontal" Visibility="{Binding Recommendation, Converter={StaticResource NullToVis}}">
+                                            <TextBlock Text="{Binding Recommendation.Safety}" Foreground="{Binding Recommendation.Safety, Converter={StaticResource SafetyBrush}}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Button Content="Aplicar recomendação" Style="{StaticResource GhostButton}" Margin="8,0,0,0" ToolTip="{Binding Recommendation.Reason}"
+                                                    Command="{Binding DataContext.ApplyRecommendationCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Visibility="{Binding Selected, Converter={StaticResource NullToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,20,0">
+                    <TextBlock Text="{Binding Selected.DisplayName}" Style="{StaticResource H2}"/>
+                    <TextBlock Text="{Binding Selected.Description}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding Selected.PathName}" Style="{StaticResource Caption}" FontFamily="{StaticResource MonoFont}" FontSize="11" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding Selected.Recommendation.Condition}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarningBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Width="250" IsEnabled="{Binding Selected.IsProtected, Converter={StaticResource InvBool}}">
+                    <TextBlock Text="Tipo de inicialização" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="StartTypeBox" ItemsSource="{Binding StartTypes}" SelectedIndex="2"/>
+                    <Button Content="Aplicar tipo" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Command="{Binding SetStartTypeCommand}" CommandParameter="{Binding SelectedItem, ElementName=StartTypeBox}"/>
+                    <UniformGrid Columns="2" Margin="0,8,0,0">
+                        <Button Content="Iniciar" Style="{StaticResource SecondaryButton}" Margin="0,0,4,0" Command="{Binding StartCommand}"/>
+                        <Button Content="Parar" Style="{StaticResource DangerButton}" Margin="4,0,0,0" Command="{Binding StopCommand}"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

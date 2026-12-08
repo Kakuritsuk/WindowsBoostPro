@@ -1,0 +1,31 @@
+<UserControl x:Class="WindowsBoostPro.App.Controls.MetricCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WindowsBoostPro.App.Controls"
+             x:Name="Me">
+    <Border Style="{StaticResource Card}" Margin="0" Padding="18,16">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource IconBadge}" Width="34" Height="34" CornerRadius="9">
+                        <TextBlock Text="{Binding Glyph, ElementName=Me}" Style="{StaticResource Icon}" HorizontalAlignment="Center" FontSize="15" Foreground="{Binding Accent, ElementName=Me}"/>
+                    </Border>
+                    <TextBlock Text="{Binding Header, ElementName=Me}" Style="{StaticResource H3}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <c:CircularGauge Width="40" Height="40" HorizontalAlignment="Right" Thickness="5" Value="{Binding Percent, ElementName=Me}"
+                                 Stroke="{Binding Accent, ElementName=Me}" Track="{DynamicResource TrackBrush}" Sweep="360"/>
+            </Grid>
+            <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                <TextBlock Text="{Binding ValueText, ElementName=Me}" Style="{StaticResource BigNumber}"/>
+                <TextBlock Text="{Binding Detail, ElementName=Me}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            </StackPanel>
+            <c:Sparkline Grid.Row="2" Height="54" Margin="0,12,0,0" VerticalAlignment="Bottom" Values="{Binding Values, ElementName=Me}"
+                         LineBrush="{Binding Accent, ElementName=Me}" Max="{Binding Max, ElementName=Me}" AutoScale="{Binding AutoScale, ElementName=Me}" PointsCount="90"/>
+        </Grid>
+    </Border>
+</UserControl>

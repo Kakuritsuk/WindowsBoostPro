@@ -1,0 +1,142 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel>
+            <Border Style="{StaticResource BusyPanel}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding BusyText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Background="{DynamicResource HeroBackground}">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="RESUMO" Style="{StaticResource Overline}"/>
+                        <TextBlock Text="{Binding Totals}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Antes × Depois" Style="{StaticResource H2}"/>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"><Run Text="Antes: "/><Run Text="{Binding Before.Time, Mode=OneWay, StringFormat=dd/MM/yyyy HH:mm}"/><Run Text="  •  Depois: "/><Run Text="{Binding After.Time, Mode=OneWay, StringFormat=dd/MM/yyyy HH:mm}"/></TextBlock>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Content="Capturar estado atual" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding CaptureCommand}"/>
+                            <Button Content="Exportar HTML" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Command="{Binding ExportHtmlCommand}"/>
+                            <Button Content="Exportar PDF" Style="{StaticResource PrimaryButton}" Command="{Binding ExportPdfCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Execute 'Otimizar agora' para gerar automaticamente a comparação antes/depois." Style="{StaticResource Caption}" Margin="0,14,0,0"
+                               Visibility="{Binding HasComparison, Converter={StaticResource InvBoolToVis}}"/>
+                    <DataGrid ItemsSource="{Binding Comparison}" IsReadOnly="True" Margin="0,12,0,0" Visibility="{Binding HasComparison, Converter={StaticResource BoolToVis}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="MÉTRICA" Binding="{Binding Metric}" Width="1.2*"/>
+                            <DataGridTextColumn Header="ANTES" Binding="{Binding Before}" Width="1.3*"/>
+                            <DataGridTextColumn Header="DEPOIS" Binding="{Binding After}" Width="1.3*"/>
+                            <DataGridTemplateColumn Header="DIFERENÇA" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Diff}" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Improved}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Problemas encontrados (última análise)" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                        <TextBlock Text="Nenhum problema registrado." Style="{StaticResource Caption}" Visibility="{Binding Issues.Count, Converter={StaticResource InvNullToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding Issues}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Body}" Foreground="{DynamicResource WarningBrush}" Margin="0,3"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Recomendações (última análise)" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                        <TextBlock Text="Nenhuma recomendação pendente." Style="{StaticResource Caption}" Visibility="{Binding Recommendations.Count, Converter={StaticResource InvNullToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding Recommendations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Body}" Margin="0,3"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Alterações no sistema" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Cada alteração guarda o valor anterior (e um backup .reg da chave). Você pode desfazê-las individualmente ou todas de uma vez." Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Button Content="Desfazer todas" Style="{StaticResource DangerButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding UndoAllCommand}"/>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding Changes}" IsReadOnly="True" Height="340" Margin="0,12,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Time, StringFormat={}{0:dd/MM HH:mm}}" Width="110"/>
+                            <DataGridTextColumn Header="CATEGORIA" Binding="{Binding Category}" Width="130"/>
+                            <DataGridTextColumn Header="ALTERAÇÃO" Binding="{Binding Description}" Width="3*"/>
+                            <DataGridTextColumn Header="STATUS" Binding="{Binding StatusText}" Width="100"/>
+                            <DataGridTemplateColumn Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Desfazer" Style="{StaticResource GhostButton}" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}"
+                                                Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Histórico de otimizações" Style="{StaticResource H2}"/>
+                        <Button Content="Abrir pasta de relatórios" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Command="{Binding OpenReportsFolderCommand}"/>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding Operations}" IsReadOnly="True" Height="320" Margin="0,12,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATA" Binding="{Binding Time, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="140"/>
+                            <DataGridTextColumn Header="OPERAÇÃO" Binding="{Binding Title}" Width="1.4*"/>
+                            <DataGridTextColumn Header="RESULTADO" Binding="{Binding Result}" Width="2*"/>
+                            <DataGridTextColumn Header="LIBERADO" Binding="{Binding FreedText}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

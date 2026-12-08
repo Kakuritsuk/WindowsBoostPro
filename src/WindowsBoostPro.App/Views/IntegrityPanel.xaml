@@ -1,0 +1,52 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.IntegrityPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:WindowsBoostPro.App.Controls">
+    <StackPanel>
+        <UniformGrid Columns="2" Margin="0,0,-16,0">
+            <Border Style="{StaticResource TileCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconBadge}"><TextBlock Text="&#xE9F9;" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/></Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="SFC — Verificador de Arquivos do Sistema" Style="{StaticResource H3}"/>
+                            <TextBlock Text="Verifica os arquivos protegidos do Windows." Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="Somente verificar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding SfcVerifyCommand}" ToolTip="sfc /verifyonly — não altera nada"/>
+                        <Button Content="Verificar e reparar" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" Command="{Binding SfcScanCommand}" ToolTip="sfc /scannow — confirma antes de executar"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TileCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconBadge}" Background="{DynamicResource Accent2SoftBrush}"><TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{DynamicResource Accent2Brush}"/></Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="DISM — Imagem do Windows" Style="{StaticResource H3}"/>
+                            <TextBlock Text="Verifica e repara o repositório de componentes." Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="CheckHealth" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding DismCheckCommand}" ToolTip="Verificação rápida, somente leitura"/>
+                        <Button Content="ScanHealth" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Command="{Binding DismScanCommand}" ToolTip="Verificação completa, somente leitura"/>
+                        <Button Content="RestoreHealth" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" Command="{Binding DismRestoreCommand}" ToolTip="Reparo — confirma antes de executar"/>
+                        <Button Content="Limpar componentes" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Command="{Binding DismCleanupCommand}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Grid>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource H3}" TextWrapping="Wrap" Margin="0,0,120,0"/>
+                    <Button Content="Cancelar" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Command="{Binding CancelCommand}" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"/>
+                </Grid>
+                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,10,0,0" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" Text="Sem administrador, o Windows pedirá permissão (UAC) e a saída aparece ao final. Executando como administrador, a saída aparece em tempo real."/>
+                <TextBox Style="{StaticResource ConsoleBox}" Height="260" Margin="0,10,0,0" Text="{Binding Log.Text, Mode=OneWay}" c:TextBoxBehaviors.AutoScroll="True"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

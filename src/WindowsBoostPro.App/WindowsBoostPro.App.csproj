@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>WindowsBoostPro</AssemblyName>
+    <RootNamespace>WindowsBoostPro.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Windows Boost Pro</Product>
+    <Company>Windows Boost Pro</Company>
+    <Description>Otimização, diagnóstico e manutenção do Windows</Description>
+    <Copyright>© 2026 Windows Boost Pro</Copyright>
+    <NoWarn>$(NoWarn);CA1416;CS8618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\logo.png" />
+  </ItemGroup>
+
+  <!-- Padrão: Core como biblioteca separada. Com -p:MergeCore=true o Core é compilado dentro do executável
+       (útil em PCs com o Controle Inteligente de Aplicativos, que bloqueia DLLs locais não assinadas). -->
+  <ItemGroup Condition="'$(MergeCore)' != 'true'">
+    <ProjectReference Include="..\WindowsBoostPro.Core\WindowsBoostPro.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MergeCore)' == 'true'">
+    <Compile Include="..\WindowsBoostPro.Core\**\*.cs" Exclude="..\WindowsBoostPro.Core\obj\**;..\WindowsBoostPro.Core\bin\**" LinkBase="Core" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.0" />
+    <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.0" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(MergeCore)' == 'true'">
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Tools\LEIA-ME.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

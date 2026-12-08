@@ -1,0 +1,327 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.PrivacyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel>
+            <Border Style="{StaticResource BusyPanel}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding BusyText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <TabControl>
+                <TabItem Header="Segurança">
+                    <StackPanel>
+                        <UniformGrid Columns="2" Margin="0,0,-16,0">
+                            <Border Style="{StaticResource TileCard}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="56" Height="56" CornerRadius="16">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Security.AntivirusActive}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="26" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="ANTIVÍRUS" Style="{StaticResource Overline}"/>
+                                        <TextBlock Text="{Binding Security.AntivirusName}" Style="{StaticResource H2}"/>
+                                        <TextBlock Style="{StaticResource Caption}"><Run Text="Tempo real: "/><Run Text="{Binding Security.RealTimeProtection, Mode=OneWay}"/><Run Text=" • Definições: "/><Run Text="{Binding Security.SignatureUpdated, Mode=OneWay, StringFormat=dd/MM/yyyy}"/></TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource TileCard}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="56" Height="56" CornerRadius="16">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Security.FirewallActive}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="&#xE83D;" Style="{StaticResource Icon}" FontSize="26" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="FIREWALL" Style="{StaticResource Overline}"/>
+                                        <TextBlock Text="Firewall do Windows" Style="{StaticResource H2}"/>
+                                        <TextBlock Text="{Binding Security.FirewallDetail}" Style="{StaticResource Caption}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Verificação de configurações de segurança" Style="{StaticResource H2}"/>
+                                        <TextBlock Text="{Binding ScoreText}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                    <Button Content="Verificar novamente" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding RefreshCommand}"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Security.Findings}" Margin="0,12,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Status, Converter={StaticResource DiagGlyph}}" Style="{StaticResource Icon}" FontSize="18" Foreground="{Binding Status, Converter={StaticResource DiagBrush}}" Margin="0,0,14,0"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2" Content="{Binding ActionText}" Style="{StaticResource GhostButton}" Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"
+                                                            Command="{Binding DataContext.OpenActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,12,0,0" Text="O Windows Boost Pro nunca desativa o Windows Defender, o Firewall, o UAC ou o Windows Update. Problemas encontrados abrem a tela oficial do Windows para você corrigir."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Verificação de processos">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}" Background="{DynamicResource HeroBackground}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="VERIFICAÇÃO DE SEGURANÇA DOS PROCESSOS" Style="{StaticResource Overline}"/>
+                                    <TextBlock Text="{Binding ScanVerdict}" Style="{StaticResource H1}" FontSize="22" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Scan, Converter={StaticResource NullToVis}}"/>
+                                    <TextBlock Text="{Binding ScanStatus}" Style="{StaticResource Caption}" FontSize="13" Margin="0,6,0,0"/>
+                                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,10,0,0" Visibility="{Binding IsScanningProcesses, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Style="{StaticResource Caption}" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"
+                                               Text="Confere em cada processo: local do executável, assinatura digital (inclusive dos arquivos do Windows), processo que o iniciou, nomes que imitam processos do sistema e execução a partir de pastas temporárias. Não substitui o antivírus — use o Microsoft Defender para analisar o que for suspeito."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                                    <Button Style="{StaticResource HeroButton}" Command="{Binding ScanProcessesCommand}" Padding="26,14">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" Foreground="White" FontSize="18"/>
+                                            <TextBlock Text="VERIFICAR PROCESSOS" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Content="Verificação rápida do Defender" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0" Command="{Binding DefenderQuickScanCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <UniformGrid Columns="4" Margin="0,0,-16,0" Visibility="{Binding Scan, Converter={StaticResource NullToVis}}">
+                            <Border Style="{StaticResource TileCard}"><StackPanel><TextBlock Text="CONFIÁVEIS" Style="{StaticResource Overline}"/><TextBlock Text="{Binding Scan.Trusted}" Style="{StaticResource BigNumber}" Foreground="{DynamicResource SuccessBrush}"/></StackPanel></Border>
+                            <Border Style="{StaticResource TileCard}"><StackPanel><TextBlock Text="ATENÇÃO" Style="{StaticResource Overline}"/><TextBlock Text="{Binding Scan.Warnings}" Style="{StaticResource BigNumber}" Foreground="{DynamicResource WarningBrush}"/></StackPanel></Border>
+                            <Border Style="{StaticResource TileCard}"><StackPanel><TextBlock Text="SUSPEITOS" Style="{StaticResource Overline}"/><TextBlock Text="{Binding Scan.Suspicious}" Style="{StaticResource BigNumber}" Foreground="{DynamicResource DangerBrush}"/></StackPanel></Border>
+                            <Border Style="{StaticResource TileCard}"><StackPanel><TextBlock Text="PROTEGIDOS (SEM ACESSO)" Style="{StaticResource Overline}"/><TextBlock Text="{Binding Scan.NoAccess}" Style="{StaticResource BigNumber}"/></StackPanel></Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource Card}" Visibility="{Binding Scan, Converter={StaticResource NullToVis}}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Processos analisados" Style="{StaticResource H2}"/>
+                                        <TextBlock Text="Por padrão mostramos só os que merecem atenção. Selecione um processo para ver os detalhes." Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" Content="Mostrar todos os processos" IsChecked="{Binding ShowAllProcesses}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                                </Grid>
+                                <TextBlock Text="✔ Nenhum processo suspeito ou com pontos de atenção. Ative 'Mostrar todos' para ver a lista completa." Foreground="{DynamicResource SuccessBrush}" Margin="0,14,0,0"
+                                           Visibility="{Binding ProcessItems.Count, Converter={StaticResource InvNullToVis}}"/>
+                                <DataGrid ItemsSource="{Binding ProcessItems}" SelectedItem="{Binding SelectedProc}" IsReadOnly="True" Height="360" Margin="0,12,0,0" RowHeight="48">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="AVALIAÇÃO" Width="110" SortMemberPath="Verdict">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding VerdictText}" FontWeight="SemiBold" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Verdict}" Value="Atencao"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Verdict}" Value="Suspeito"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Verdict}" Value="SemAcesso"><Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="PROCESSO" Width="1.3*" SortMemberPath="Name">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Style="{StaticResource CellText}" FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="{Binding Pid, Mode=OneWay, StringFormat='  PID {0}'}" Foreground="{DynamicResource TextDimBrush}" FontWeight="Normal"/></TextBlock>
+                                                        <TextBlock Text="{Binding Signature.Text}" Style="{StaticResource CellDim}" FontSize="11"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="RAM" Binding="{Binding MemoryText}" Width="90" SortMemberPath="WorkingSet"/>
+                                        <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="70" SortMemberPath="CpuPercent"/>
+                                        <DataGridTemplateColumn Header="MOTIVO" Width="2*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding ReasonText}" Style="{StaticResource CellDim}" ToolTip="{Binding ReasonText}" FontSize="12"/></DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Visibility="{Binding SelectedProc, Converter={StaticResource NullToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,20,0">
+                                    <TextBlock Style="{StaticResource H2}"><Run Text="{Binding SelectedProc.Name, Mode=OneWay}"/><Run Text=" — " Foreground="{DynamicResource TextDimBrush}"/><Run Text="{Binding SelectedProc.VerdictText, Mode=OneWay}"/></TextBlock>
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBlock Text="Local" Style="{StaticResource Caption}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding SelectedProc.PathText}" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                                        <TextBlock Grid.Row="1" Text="Assinatura" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedProc.Signature.Text}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="2" Text="Iniciado por" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,6,0,0"><Run Text="{Binding SelectedProc.ParentName, Mode=OneWay}"/><Run Text="{Binding SelectedProc.ParentPid, Mode=OneWay, StringFormat=' (PID {0})'}"/></TextBlock>
+                                        <TextBlock Grid.Row="3" Text="Aberto em" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedProc.Started, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Margin="0,6,0,0"/>
+                                        <TextBlock Grid.Row="4" Text="Serviços hospedados" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedProc.Services}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="5" Text="Avaliação" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedProc.ReasonText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Width="230">
+                                    <Button Content="Analisar com o Defender" Style="{StaticResource PrimaryButton}" Command="{Binding DefenderScanFileCommand}"/>
+                                    <Button Content="Abrir local do arquivo" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Command="{Binding OpenProcLocationCommand}"/>
+                                    <Button Content="Pesquisar na web" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Command="{Binding SearchProcCommand}"/>
+                                    <Button Content="Encerrar processo" Style="{StaticResource DangerButton}" Margin="0,8,0,0" Command="{Binding KillProcCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Visibility="{Binding DefenderLog.Text, Converter={StaticResource NullToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="Microsoft Defender" Style="{StaticResource H3}" Margin="0,0,0,8"/>
+                                <TextBox Style="{StaticResource ConsoleBox}" Height="160" Text="{Binding DefenderLog.Text, Mode=OneWay}" xmlns:c="clr-namespace:WindowsBoostPro.App.Controls" c:TextBoxBehaviors.AutoScroll="True"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Visibility="{Binding Scan, Converter={StaticResource NullToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="Por que existem tantos svchost?" Style="{StaticResource H2}"/>
+                                <TextBlock Text="{Binding SvchostSummary}" Style="{StaticResource Caption}" Foreground="{DynamicResource SuccessBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource TextDimBrush}" Margin="0,8,0,0"
+                                           Text="O svchost.exe é o 'hospedeiro de serviços' do Windows. Em PCs com mais de 3,5 GB de RAM, o Windows 10/11 roda cada serviço em um svchost próprio: se um travar, os outros continuam funcionando. Dezenas de svchost são normais. Um svchost só é suspeito se estiver fora do System32 ou não tiver sido iniciado pelo services.exe — isso é verificado acima. Veja abaixo qual serviço cada um executa."/>
+                                <DataGrid ItemsSource="{Binding Svchosts}" IsReadOnly="True" Height="300" Margin="0,12,0,0">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                                        <DataGridTextColumn Header="RAM" Binding="{Binding MemoryText}" Width="90" SortMemberPath="WorkingSet"/>
+                                        <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="70" SortMemberPath="CpuPercent"/>
+                                        <DataGridTemplateColumn Header="SERVIÇOS EXECUTADOS" Width="*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding ServiceDisplay}" Style="{StaticResource CellText}" ToolTip="{Binding ServiceNames}"/></DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Configurações de privacidade">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Configurações de privacidade do Windows" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding PrivacySummary}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,12" Text="São as mesmas opções do app Configurações. Cada alteração é registrada e pode ser desfeita. Itens marcados como 'todo o PC' pedem administrador."/>
+                            <ItemsControl ItemsSource="{Binding Settings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,12">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                        <Border Style="{StaticResource Chip}" Margin="8,0,0,0" Padding="6,1" Background="{DynamicResource CardHoverBrush}">
+                                                            <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{DynamicResource TextDimBrush}"/>
+                                                        </Border>
+                                                        <Border Style="{StaticResource Chip}" Margin="6,0,0,0" Padding="6,1" Background="{DynamicResource WarningSoftBrush}" Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="todo o PC" FontSize="10.5" Foreground="{DynamicResource WarningBrush}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn}" Margin="16,0,0,0"
+                                                          Command="{Binding DataContext.ToggleSettingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="Abrir Privacidade nas Configurações do Windows" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="-10,10,0,0" Command="{Binding OpenSettingsCommand}" CommandParameter="ms-settings:privacy"/>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+                <TabItem Header="Permissões de aplicativos">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Quem acessa câmera, microfone, localização e mais" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="Lista os aplicativos que pediram a permissão e quando usaram pela última vez." Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <ComboBox HorizontalAlignment="Right" VerticalAlignment="Top" Width="240" ItemsSource="{Binding Capabilities}" SelectedItem="{Binding Capability}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                            <DataGrid ItemsSource="{Binding Permissions}" Height="440" Margin="0,14,0,0">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="PERMITIDO" Width="100">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Allowed, UpdateSourceTrigger=PropertyChanged}"
+                                                          Command="{Binding DataContext.TogglePermissionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="APLICATIVO" Binding="{Binding AppName}" Width="2*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="TIPO" Binding="{Binding IsDesktopApp}" Width="80" IsReadOnly="True" Visibility="Collapsed"/>
+                                    <DataGridTextColumn Header="ÚLTIMO USO" Binding="{Binding LastUsedText}" Width="*" IsReadOnly="True"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <Button Content="Abrir permissões nas Configurações do Windows" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="-10,10,0,0" Command="{Binding OpenSettingsCommand}" CommandParameter="ms-settings:privacy-webcam"/>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

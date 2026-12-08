@@ -1,0 +1,127 @@
+<UserControl x:Class="WindowsBoostPro.App.Views.SystemBoostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ProcRow">
+            <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="90"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource Caption}" FontSize="11"><Run Text="{Binding Count, Mode=OneWay}"/><Run Text=" processo(s) • "/><Run Text="{Binding Kind, Mode=OneWay}"/></TextBlock>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding CpuText}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{Binding CpuPercent, Converter={StaticResource PercentBrush}}"/>
+                <TextBlock Grid.Column="2" Text="{Binding WorkingSetText}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <Button Grid.Column="3" Content="&#xE711;" FontFamily="{StaticResource IconFont}" Style="{StaticResource GhostButton}" Foreground="{DynamicResource DangerBrush}" Margin="8,0,0,0"
+                        ToolTip="Encerrar" Command="{Binding DataContext.KillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                        Visibility="{Binding IsCritical, Converter={StaticResource InvBoolToVis}}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <TabControl SelectedIndex="{Binding SelectedTab}">
+            <TabItem Header="Visão geral">
+                <StackPanel>
+                    <UniformGrid Columns="3" Margin="0,0,-16,0">
+                        <Border Style="{StaticResource TileCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource IconBadge}"><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/></Border>
+                                    <TextBlock Text="Arquivos desnecessários" Style="{StaticResource H3}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding JunkText}" Style="{StaticResource BigNumber}" Margin="0,14,0,0"/>
+                                <TextBlock Text="Temporários, caches, logs, relatórios de erro e lixeira" Style="{StaticResource Caption}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Revisar e limpar" Style="{StaticResource PrimaryButton}" Command="{Binding OpenPageCommand}" CommandParameter="Cleanup"/>
+                                    <Button Content="Reanalisar" Style="{StaticResource GhostButton}" Margin="6,0,0,0" Command="{Binding ScanJunkCommand}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource TileCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource IconBadge}" Background="{DynamicResource Accent2SoftBrush}"><TextBlock Text="&#xE7E8;" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{DynamicResource Accent2Brush}"/></Border>
+                                    <TextBlock Text="Inicialização" Style="{StaticResource H3}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding StartupEnabled}" Style="{StaticResource BigNumber}" Margin="0,14,0,0"/>
+                                <TextBlock Text="programas iniciam junto com o Windows" Style="{StaticResource Caption}"/>
+                                <Button Content="Gerenciar inicialização" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding OpenPageCommand}" CommandParameter="Startup"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource TileCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource IconBadge}" Background="{DynamicResource WarningSoftBrush}"><TextBlock Text="&#xE9F5;" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{DynamicResource WarningBrush}"/></Border>
+                                    <TextBlock Text="Apps em segundo plano" Style="{StaticResource H3}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding BackgroundApps}" Style="{StaticResource BigNumber}" Margin="0,14,0,0"/>
+                                <TextBlock Text="programas do usuário rodando sem janela" Style="{StaticResource Caption}"/>
+                                <Button Content="Ver no RAM Boost" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding OpenPageCommand}" CommandParameter="Ram"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Maior uso de CPU" Style="{StaticResource H2}"/>
+                                <TextBlock Text="Atualizado a cada 3 segundos" Style="{StaticResource Caption}" Margin="0,2,0,10"/>
+                                <ItemsControl ItemsSource="{Binding TopCpu}" ItemTemplate="{StaticResource ProcRow}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Maior uso de memória" Style="{StaticResource H2}"/>
+                                <TextBlock Text="Agrupado por aplicativo" Style="{StaticResource Caption}" Margin="0,2,0,10"/>
+                                <ItemsControl ItemsSource="{Binding TopRam}" ItemTemplate="{StaticResource ProcRow}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Arquivos desnecessários por categoria" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                            <ItemsControl ItemsSource="{Binding Junk}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="110"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Count, StringFormat={}{0} itens}" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Discos">
+                <ContentControl Content="{Binding DisksPanel}"/>
+            </TabItem>
+            <TabItem Header="Integridade do Windows">
+                <ContentControl Content="{Binding IntegrityPanel}"/>
+            </TabItem>
+            <TabItem Header="Serviços">
+                <ContentControl Content="{Binding ServicesPanel}"/>
+            </TabItem>
+            <TabItem Header="Programas pouco usados">
+                <ContentControl Content="{Binding ProgramsPanel}"/>
+            </TabItem>
+        </TabControl>
+    </ScrollViewer>
+</UserControl>
