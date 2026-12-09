@@ -31,6 +31,16 @@ public sealed class SettingsViewModel : PageViewModel
             S.CreateRestorePoint = value; Save();
         }
     }
+    public bool AllowVirtualAdapterDns
+    {
+        get => S.AllowVirtualAdapterDns;
+        set
+        {
+            if (value && !Dialogs.Confirm("Permitir DNS em VPN?", "Com esta opção, adaptadores virtuais/VPN (Radmin, Hamachi, ZeroTier...) aparecem na aba DNS e podem ter o DNS trocado.\n\nDNS fixo nesses adaptadores costuma deixar jogos e launchers (ex.: Valorant, LoL) sem conectar. Só ligue se souber o que está fazendo.", "Permitir", danger: true))
+            { OnPropertyChanged(); return; }
+            S.AllowVirtualAdapterDns = value; Save();
+        }
+    }
     public bool IsDark { get => S.Theme != "Light"; set { if (value) SetTheme("Dark"); } }
     public bool IsLight { get => S.Theme == "Light"; set { if (value) SetTheme("Light"); } }
     public string[] Languages { get; } = { "Português (Brasil)" };

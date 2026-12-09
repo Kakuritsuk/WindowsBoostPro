@@ -126,11 +126,12 @@ public sealed class InternetViewModel : PageViewModel
 
     private async Task LoadAdaptersAsync()
     {
-        var list = await Task.Run(() => AppServices.Network.GetAdapters());
+        // VPNs e adaptadores virtuais (Radmin, Hamachi...) só aparecem com a opção ligada nas Configurações.
+        var list = await Task.Run(() => AppServices.Network.GetAdapters().Where(a => !a.IsVirtual || NetworkService.VirtualDnsAllowed).ToList());
         var prevId = SelectedAdapter?.Id;
         Adapters.Clear();
         foreach (var a in list) Adapters.Add(a);
-        SelectedAdapter = Adapters.FirstOrDefault(a => a.Id == prevId) ?? Adapters.FirstOrDefault(a => a.IsUp && a.Gateway.Length > 0) ?? Adapters.FirstOrDefault();
+        SelectedAdapter = Adapters.FirstOrDefault(a => a.Id == prevId) ?? Adapters.FirstOrDefault(a => a.IsUp && !a.IsVirtual && a.Gateway.Length > 0) ?? Adapters.FirstOrDefault();
     }
 
     private async Task TrafficTickAsync()
@@ -249,7 +250,7 @@ public sealed class InternetViewModel : PageViewModel
     {
         if (param is not DnsProfile profile || SelectedAdapter is null) return;
         var a = SelectedAdapter;
-        if (profile != DnsProfile.Automatic && (a.IsVirtual || a.Gateway.Length == 0))
+        if (profile != DnsProfile.Automatic && ((a.IsVirtual && !NetworkService.VirtualDnsAllowed) || a.Gateway.Length == 0))
         {
             Dialogs.Alert("Adaptador inadequado",
                 a.IsVirtual
@@ -257,6 +258,8 @@ public sealed class InternetViewModel : PageViewModel
                     : $"'{a.Name}' não tem gateway, então não é a sua conexão com a internet.\n\nSelecione o adaptador Ethernet ou Wi-Fi que tem gateway.");
             return;
         }
+        if (profile != DnsProfile.Automatic && a.IsVirtual && !Dialogs.Confirm("Adaptador virtual/VPN",
+                $"'{a.Name}' é um adaptador virtual/VPN. DNS fixo nele pode deixar jogos e launchers sem conexão. Continuar mesmo assim?", "Continuar", danger: true)) return;
         var newServers = profile.Servers.Where(s => a.HasIPv6Gateway || !s.Contains(':')).ToArray();
         if (!Dialogs.Confirm($"Usar DNS {profile.Name}?",
                 $"Adaptador: {a.Name}\nDNS atual: {a.DnsServers} ({a.DnsMode})\nNovo: {(newServers.Length == 0 ? "automático (DHCP)" : string.Join(", ", newServers))}{(newServers.Length < profile.Servers.Length ? "\n(servidores IPv6 omitidos: este adaptador não tem conectividade IPv6)" : "")}\n\n{profile.Description}\n\nRequer administrador. A configuração anterior fica salva e pode ser restaurada em Relatórios › Alterações.",

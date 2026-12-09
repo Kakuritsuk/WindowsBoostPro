@@ -18,6 +18,8 @@ public sealed class AppSettings
     public bool Notifications { get; set; } = true;
     public bool CreateRestorePoint { get; set; } = true;
     public bool ConfirmDangerousActions { get; set; } = true;
+    // Desligado por padrão: DNS em VPN/adaptador virtual (Radmin, Hamachi...) costuma travar jogos e launchers.
+    public bool AllowVirtualAdapterDns { get; set; }
     public GamerProfile Gamer { get; set; } = new();
 }
 

@@ -297,7 +297,7 @@ public sealed class NetworkService
             items.Add(new DiagnosticItem { Name = "Sinal Wi-Fi", Status = DiagStatus.Warning, Detail = $"Taxa de link baixa ({primary.SpeedMbps} Mbps).", Suggestion = "Aproxime-se do roteador ou use a banda de 5 GHz / cabo." });
 
         foreach (var v in adapters.Where(a => a.IsVirtual && a.DnsIsStatic && HasPublicProfileDns(GetStaticDnsList(a.Id))))
-            items.Add(new DiagnosticItem { Name = $"DNS do adaptador {v.Name}", Status = DiagStatus.Warning, Detail = $"Adaptador virtual/VPN com DNS fixo ({v.DnsServers}).", Suggestion = "Volte o DNS desse adaptador para Automático na aba DNS. DNS fixo em VPN pode atrasar ou impedir a conexão de jogos e launchers." });
+            items.Add(new DiagnosticItem { Name = $"DNS do adaptador {v.Name}", Status = DiagStatus.Warning, Detail = $"Adaptador virtual/VPN com DNS fixo ({v.DnsServers}).", Suggestion = "Use 'Otimizar agora' para voltar o DNS desse adaptador para automático. DNS fixo em VPN pode atrasar ou impedir a conexão de jogos e launchers." });
 
         progress?.Report("Testando gateway...");
         var gw = await PingAsync(primary.Gateway, 10, 100, null, ct);
@@ -379,12 +379,15 @@ public sealed class NetworkService
         return await CommandRunner.RunElevatedAsync("cmd.exe", "/c ipconfig /release && ipconfig /renew", TimeSpan.FromMinutes(2), live: progress);
     }
 
+    public static bool VirtualDnsAllowed => SettingsService.Current.Settings.AllowVirtualAdapterDns;
+
     public async Task<CommandResult> SetDnsAsync(AdapterInfo adapter, DnsProfile profile)
     {
         // Adaptadores virtuais/VPN costumam ter a maior prioridade (métrica baixa) sem dar acesso à internet:
         // DNS público neles faz toda consulta esperar o timeout antes de cair no adaptador real.
-        if (profile != DnsProfile.Automatic && adapter.IsVirtual)
-            return new CommandResult(1, $"'{adapter.Name}' é um adaptador virtual/VPN. Alterar o DNS dele deixa a resolução de nomes lenta em todo o sistema (jogos e launchers chegam a falhar). Escolha o adaptador Ethernet ou Wi-Fi.");
+        // Voltar para automático é sempre permitido; o resto só com a opção ligada nas Configurações.
+        if (profile != DnsProfile.Automatic && adapter.IsVirtual && !VirtualDnsAllowed)
+            return new CommandResult(1, $"'{adapter.Name}' é um adaptador virtual/VPN. Alterar o DNS dele deixa a resolução de nomes lenta em todo o sistema (jogos e launchers chegam a falhar). Escolha o adaptador Ethernet ou Wi-Fi, ou ligue a opção em Configurações.");
         if (profile != DnsProfile.Automatic && string.IsNullOrEmpty(adapter.Gateway))
             return new CommandResult(1, $"'{adapter.Name}' não tem gateway (não é a conexão com a internet). Escolha o adaptador que tem gateway.");
 
@@ -396,6 +399,16 @@ public sealed class NetworkService
         var oldServers = adapter.DnsIsStatic ? GetStaticDnsList(adapter.Id) : "";
         var script = BuildDnsScript(adapter.IfIndex, servers);
         var r = await CommandRunner.RunPowerShellElevatedAsync(script, TimeSpan.FromMinutes(1));
+        if (r.Success && profile != DnsProfile.Automatic)
+        {
+            // Confere se os sites ainda resolvem rápido; se não, volta a configuração anterior.
+            var problem = await CheckResolutionAsync();
+            if (problem is not null)
+            {
+                await CommandRunner.RunPowerShellElevatedAsync(BuildDnsScript(adapter.IfIndex, ParseDnsList(oldServers)), TimeSpan.FromMinutes(1));
+                return new CommandResult(1, $"Com o DNS {profile.Name} a resolução de nomes ficou lenta ou falhou ({problem}). A configuração anterior foi restaurada.");
+            }
+        }
         if (r.Success)
         {
             ChangeTracker.Current.Record(new ChangeRecord
@@ -407,6 +420,25 @@ public sealed class NetworkService
             });
         }
         return r;
+    }
+
+    // Resolve alguns domínios usando o DNS do Windows (o mesmo que jogos e navegadores usam).
+    // Retorna null se tudo respondeu em até 2 s, ou o motivo da falha.
+    private static async Task<string?> CheckResolutionAsync()
+    {
+        foreach (var host in new[] { "www.microsoft.com", "auth.riotgames.com", "www.google.com" })
+        {
+            var sw = Stopwatch.StartNew();
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                await Dns.GetHostAddressesAsync(host, cts.Token);
+                if (sw.ElapsedMilliseconds > 2000) return $"{host} levou {sw.ElapsedMilliseconds} ms";
+            }
+            catch (OperationCanceledException) { return $"{host} não respondeu"; }
+            catch (Exception ex) { return $"{host}: {ex.Message}"; }
+        }
+        return null;
     }
 
     public async Task<List<DnsBenchmarkResult>> BenchmarkDnsAsync(IProgress<string>? progress = null, CancellationToken ct = default)

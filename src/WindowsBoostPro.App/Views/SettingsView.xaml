@@ -66,6 +66,12 @@
                         </Border>
                         <Border Style="{StaticResource SettingRow}">
                             <Grid>
+                                <StackPanel Margin="0,0,60,0"><TextBlock Text="Permitir DNS em VPN e adaptadores virtuais" FontWeight="SemiBold"/><TextBlock Text="Desligado: Radmin, Hamachi e outras VPNs ficam fora da aba DNS, porque DNS fixo nelas trava jogos e launchers." Style="{StaticResource Caption}" TextWrapping="Wrap"/></StackPanel>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right" IsChecked="{Binding AllowVirtualAdapterDns}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource SettingRow}">
+                            <Grid>
                                 <StackPanel Margin="0,0,150,0"><TextBlock Text="Restaurar configurações anteriores" FontWeight="SemiBold"/><TextBlock Text="Veja e desfaça cada alteração feita pelo app." Style="{StaticResource Caption}"/></StackPanel>
                                 <Button Content="Abrir alterações" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Command="{Binding GoToChangesCommand}"/>
                             </Grid>
