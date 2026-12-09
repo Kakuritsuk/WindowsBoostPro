@@ -36,7 +36,8 @@ rede, inicialização) e ter uma ferramenta que mostrasse o que está fazendo, e
 src/
   WindowsBoostPro.Core/   lógica (serviços, acesso ao Windows, registro, WMI, rede...)
   WindowsBoostPro.App/    interface WPF (MVVM, telas, temas)
-installer/                instalador (Inno Setup) e versão portátil
+installer/portable/       instalação portátil (Instalar.cmd)
+installer/                instalador Inno Setup (só serve assinado)
 build.ps1                 script de build/publicação
 ```
 
@@ -51,8 +52,20 @@ dotnet build WindowsBoostPro.sln -c Release
 dotnet run --project src\WindowsBoostPro.App
 ```
 
-Se o Controle Inteligente de Aplicativos do Windows 11 estiver ligado, ele bloqueia o executável porque
-não é assinado. Mais detalhes em `docs/INSTALADOR.md`.
+## Como instalar
+
+```powershell
+.\build.ps1
+```
+
+Gera `dist\WindowsBoostPro-Portatil.zip` (e a mesma coisa descompactada em `dist\WindowsBoostPro-Portatil`).
+É só extrair e rodar o `Instalar.cmd`: ele copia o app para `%LOCALAPPDATA%\Programs\WindowsBoostPro`, cria os
+atalhos e registra em Aplicativos instalados, sem precisar de administrador.
+
+O instalador do Inno Setup (`.\build.ps1 -Installer`) é bloqueado pelo Controle Inteligente de Aplicativos do
+Windows 11 enquanto não for assinado, por isso a versão portátil é a recomendada. Mesmo assim, como o app
+ainda não é assinado, cada build novo pode ser barrado por esse recurso até o Windows reconhecer o arquivo.
+Mais detalhes em `docs/INSTALADOR.md`.
 
 ## Limitações
 

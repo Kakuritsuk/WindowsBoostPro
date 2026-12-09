@@ -3,13 +3,13 @@
   Compila, (opcionalmente) assina e empacota o Windows Boost Pro.
 
 .EXAMPLE
-  .\build.ps1                                   # publica em .\dist\app
-  .\build.ps1 -Installer                        # publica e gera o instalador (Inno Setup 6)
+  .\build.ps1                                   # publica e monta a versão portátil (padrão)
+  .\build.ps1 -Installer                        # gera o instalador (Inno Setup 6); só funciona assinado
   .\build.ps1 -Installer -CertThumbprint ABC123 # publica, assina exe/instalador e gera o instalador
 
 .NOTES
-  Em PCs com o "Controle Inteligente de Aplicativos" (Windows 11) ligado, executáveis não assinados
-  são bloqueados. Para distribuir, assine com um certificado de assinatura de código de uma CA confiável
+  Em PCs com o "Controle Inteligente de Aplicativos" (Windows 11) ligado, o instalador do Inno Setup
+  sem assinatura é bloqueado (ele extrai um .tmp não assinado). A versão portátil não tem esse problema. Para distribuir, assine com um certificado de assinatura de código de uma CA confiável
   (ex.: Azure Trusted Signing, DigiCert, Sectigo). Veja docs\INSTALADOR.md.
 #>
 param(
@@ -21,6 +21,7 @@ param(
     [string]$OutName = "app"
 )
 $ErrorActionPreference = "Stop"
+if (-not $Installer) { $Portable = $true }
 $root = $PSScriptRoot
 $dist = Join-Path $root "dist"
 $appOut = Join-Path $dist $OutName
@@ -51,6 +52,9 @@ function Sign-File([string]$file) {
 Sign-File (Join-Path $appOut "WindowsBoostPro.exe")
 
 if ($Installer) {
+    if (-not $CertThumbprint) {
+        Write-Warning "Instalador sem assinatura: o Controle Inteligente de Aplicativos do Windows 11 bloqueia. Prefira a versão portátil (.\build.ps1)."
+    }
     $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") |
         Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $iscc) { throw "Inno Setup 6 não encontrado. Instale com: winget install JRSoftware.InnoSetup" }
@@ -61,7 +65,7 @@ if ($Installer) {
 }
 
 if ($Portable) {
-    Write-Host "==> Montando pacote portátil (não exige instalador assinado)" -ForegroundColor Cyan
+    Write-Host "==> Montando pacote portátil (não depende de instalador assinado)" -ForegroundColor Cyan
     # Monta em pasta temporária: a pasta de distribuição pode estar em uso (app aberto a partir dela)
     $port = Join-Path $env:TEMP "WindowsBoostPro-Portatil_$(Get-Random)"
     New-Item -ItemType Directory $port -Force | Out-Null
@@ -73,6 +77,10 @@ if ($Portable) {
     }
     $zip = Join-Path $dist "WindowsBoostPro-Portatil.zip"
     Compress-Archive -Path "$port\*" -DestinationPath $zip -Force
+    # Cópia descompactada, pronta para rodar o Instalar.cmd
+    $portDir = Join-Path $dist "WindowsBoostPro-Portatil"
+    Remove-Item $portDir -Recurse -Force -ErrorAction SilentlyContinue
+    Copy-Item $port $portDir -Recurse -Force
     Remove-Item $port -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "    $zip"
 }

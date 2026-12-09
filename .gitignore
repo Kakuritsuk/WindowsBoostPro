@@ -7,3 +7,4 @@ dist/
 # notas locais de teste
 docs/TESTE-VM.md
 tools/vm-teste.ps1
+installer/Output/

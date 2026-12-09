@@ -9,11 +9,26 @@ winget install JRSoftware.InnoSetup
 
 Opcional para assinatura: Windows SDK (traz o `signtool.exe`) e um certificado de assinatura de código.
 
-## 2. Gerar
+## 2. Versão portátil (recomendada)
 
 ```powershell
-.\build.ps1 -Installer
+.\build.ps1
 ```
+
+Gera `dist\WindowsBoostPro-Portatil.zip` e a pasta `dist\WindowsBoostPro-Portatil`. Extraia e rode o
+`Instalar.cmd`: instala por usuário em `%LOCALAPPDATA%\Programs\WindowsBoostPro`, sem administrador, com
+atalhos e desinstalador. Não depende de um instalador assinado, mas o Controle Inteligente de Aplicativos
+ainda avalia o `WindowsBoostPro.exe`: um build novo e sem assinatura pode ser bloqueado até o Windows
+reconhecer aquele arquivo. Um executável que já foi liberado continua funcionando.
+
+## 2.1 Instalador (só com assinatura)
+
+```powershell
+.\build.ps1 -Installer -CertThumbprint SEU_THUMBPRINT
+```
+
+Sem assinatura, o Controle Inteligente de Aplicativos bloqueia o instalador ("Erro 4551: Uma política de
+Controle de Aplicativo bloqueou este arquivo"), porque o Inno Setup extrai um `.tmp` não assinado.
 
 Saída em `dist\`:
 
