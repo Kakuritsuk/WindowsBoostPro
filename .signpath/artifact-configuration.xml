@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuração de artefato da SignPath (copiar para o projeto WindowsBoostPro no site da SignPath).
+     O artefato é a pasta da versão portátil, que o GitHub Actions envia como zip. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="WindowsBoostPro.exe" product-name="Windows Boost Pro" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <powershell-file-set>
+      <include path="install.ps1" />
+      <include path="uninstall.ps1" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </powershell-file-set>
+  </zip-file>
+</artifact-configuration>

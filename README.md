@@ -54,6 +54,12 @@ dotnet run --project src\WindowsBoostPro.App
 
 ## Como instalar
 
+Baixe o `WindowsBoostPro-<versão>-Portatil.zip` na página de
+[Releases](https://github.com/Kakuritsuk/WindowsBoostPro/releases), extraia e rode o `Instalar.cmd`.
+Para desinstalar, use "Aplicativos instalados" do Windows ou o `uninstall.ps1` da pasta do programa.
+
+Para gerar a partir do código:
+
 ```powershell
 .\build.ps1
 ```
@@ -66,6 +72,32 @@ O instalador do Inno Setup (`.\build.ps1 -Installer`) é bloqueado pelo Controle
 Windows 11 enquanto não for assinado, por isso a versão portátil é a recomendada. Mesmo assim, como o app
 ainda não é assinado, cada build novo pode ser barrado por esse recurso até o Windows reconhecer o arquivo.
 Mais detalhes em `docs/INSTALADOR.md`.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+Os arquivos das versões publicadas são gerados pelo GitHub Actions (`.github/workflows/release.yml`) a partir
+deste repositório e só são assinados depois de aprovação manual.
+
+| Papel | Quem |
+|---|---|
+| Autor e mantenedor | [Kakuritsuk](https://github.com/Kakuritsuk) |
+| Revisor (contribuições de fora passam por revisão antes do merge) | [Kakuritsuk](https://github.com/Kakuritsuk) |
+| Aprovador das assinaturas | [Kakuritsuk](https://github.com/Kakuritsuk) |
+
+## Privacidade
+
+This program will not transfer any information to other networked systems unless specifically requested by
+the user or the person installing or operating it.
+
+Na prática, o app só acessa a internet quando você usa uma função de rede: teste de velocidade
+(speed.cloudflare.com), diagnóstico (msftconnecttest.com e ping para 1.1.1.1), comparação de DNS (consultas
+aos servidores Cloudflare, Google e Quad9) e verificação de atualização, que vem desligada até você informar
+um endereço. Os botões "pesquisar na web" só abrem o navegador. Nenhum dado de uso é coletado.
+
+O Intel PresentMon, incluído na pasta `Tools` (licença MIT), roda só no computador e não acessa a internet.
 
 ## Limitações
 

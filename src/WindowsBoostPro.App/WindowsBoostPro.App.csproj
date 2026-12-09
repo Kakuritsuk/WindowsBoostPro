@@ -13,6 +13,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Version>1.0.0</Version>
+    <!-- A versão do produto fica só "1.0.0" (sem o hash do commit), como a assinatura exige. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <FileVersion>1.0.0.0</FileVersion>
     <Product>Windows Boost Pro</Product>
     <Company>Windows Boost Pro</Company>

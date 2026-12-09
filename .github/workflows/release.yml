@@ -1,0 +1,75 @@
+name: Release
+
+# Gera a versão portátil no GitHub Actions e, se a SignPath estiver configurada, assina antes de publicar.
+# Para publicar: crie uma tag "v1.0.0" (mesma versão do WindowsBoostPro.App.csproj) e envie com git push --tags.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Ler versão
+        id: ver
+        shell: pwsh
+        run: |
+          [xml]$proj = Get-Content src/WindowsBoostPro.App/WindowsBoostPro.App.csproj
+          $v = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Gerar versão portátil
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Enviar artefato sem assinatura
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowsBoostPro-Portatil-sem-assinatura
+          path: dist/WindowsBoostPro-Portatil/
+
+      - name: Assinar com SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: WindowsBoostPro
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/assinado
+          parameters: |
+            version: ${{ toJSON(steps.ver.outputs.version) }}
+
+      - name: Montar zip final
+        shell: pwsh
+        run: |
+          $src = if (Test-Path dist/assinado) { "dist/assinado" } else { "dist/WindowsBoostPro-Portatil" }
+          Compress-Archive -Path "$src/*" -DestinationPath "dist/WindowsBoostPro-${{ steps.ver.outputs.version }}-Portatil.zip" -Force
+          if (Test-Path dist/assinado) {
+            (Get-AuthenticodeSignature "$src/WindowsBoostPro.exe").Status
+          }
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "Versão portátil: extraia o zip e rode o Instalar.cmd. Instala por usuário, sem administrador."
+          gh release create "${{ github.ref_name }}" "dist/WindowsBoostPro-${{ steps.ver.outputs.version }}-Portatil.zip" --title "Windows Boost Pro ${{ steps.ver.outputs.version }}" --notes "$notes"
