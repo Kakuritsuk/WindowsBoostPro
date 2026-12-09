@@ -56,7 +56,7 @@ não é assinado. Mais detalhes em `docs/INSTALADOR.md`.
 
 ## Limitações
 
-- FPS: o Windows não tem uma API simples pra isso, então uso o Intel PresentMon (precisa colocar na pasta `Tools`).
+- FPS: o Windows não tem uma API simples pra isso, então uso o Intel PresentMon (licença MIT), que já vem na pasta `Tools`.
 - Temperatura: só aparece o que o firmware expõe (zona térmica ACPI).
 - Banda por processo, tempo de boot e lista de pontos de restauração precisam de administrador.
 - O teste de velocidade mede a conexão, não aumenta a velocidade da internet.

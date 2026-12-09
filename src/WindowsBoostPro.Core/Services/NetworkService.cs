@@ -155,10 +155,26 @@ public sealed class NetworkService
             }
             catch (Exception ex) { Logger.Warn("Rede", $"Adaptador {ni.Name}: {ex.Message}"); }
         }
-        return list.OrderByDescending(a => a.IsUp).ThenByDescending(a => !string.IsNullOrEmpty(a.Gateway)).ToList();
+        return list.OrderByDescending(a => a.IsUp).ThenBy(a => a.IsVirtual).ThenByDescending(a => !string.IsNullOrEmpty(a.Gateway)).ToList();
     }
 
-    public AdapterInfo? GetPrimaryAdapter() => GetAdapters().FirstOrDefault(a => a.IsUp && !string.IsNullOrEmpty(a.Gateway));
+    public AdapterInfo? GetPrimaryAdapter() => PickPrimary(GetAdapters());
+
+    // VPNs como o Radmin também têm gateway, então a conexão real (Ethernet/Wi-Fi) tem preferência.
+    private static AdapterInfo? PickPrimary(List<AdapterInfo> adapters) =>
+        adapters.FirstOrDefault(a => a.IsUp && !a.IsVirtual && !string.IsNullOrEmpty(a.Gateway))
+        ?? adapters.FirstOrDefault(a => a.IsUp && !string.IsNullOrEmpty(a.Gateway));
+
+    // Adaptadores virtuais/VPN com DNS público fixo (Cloudflare, Google, Quad9). Normalmente sobra de uma
+    // otimização antiga e deixa jogos e launchers lentos para conectar (ex.: Valorant/Riot Client).
+    public List<AdapterInfo> GetVirtualAdaptersWithPublicDns() =>
+        GetAdapters().Where(a => a.IsVirtual && a.DnsIsStatic && HasPublicProfileDns(GetStaticDnsList(a.Id))).ToList();
+
+    private static bool HasPublicProfileDns(string servers)
+    {
+        var list = ParseDnsList(servers).Select(ip => ip.ToString()).ToList();
+        return DnsProfile.All.Skip(1).Any(p => p.Servers.Any(list.Contains));
+    }
 
     private static bool IsDnsStatic(string id)
     {
@@ -264,7 +280,7 @@ public sealed class NetworkService
         var items = new List<DiagnosticItem>();
         progress?.Report("Verificando adaptadores...");
         var adapters = GetAdapters();
-        var primary = adapters.FirstOrDefault(a => a.IsUp && !string.IsNullOrEmpty(a.Gateway));
+        var primary = PickPrimary(adapters);
         if (primary is null)
         {
             items.Add(new DiagnosticItem { Name = "Adaptador de rede", Status = DiagStatus.Fail, Detail = "Nenhum adaptador conectado com gateway.", Suggestion = "Verifique o cabo/Wi-Fi ou reinicie o adaptador." });
@@ -279,6 +295,9 @@ public sealed class NetworkService
 
         if (primary.Type == "Wi-Fi" && primary.SpeedMbps is > 0 and < 50)
             items.Add(new DiagnosticItem { Name = "Sinal Wi-Fi", Status = DiagStatus.Warning, Detail = $"Taxa de link baixa ({primary.SpeedMbps} Mbps).", Suggestion = "Aproxime-se do roteador ou use a banda de 5 GHz / cabo." });
+
+        foreach (var v in adapters.Where(a => a.IsVirtual && a.DnsIsStatic && HasPublicProfileDns(GetStaticDnsList(a.Id))))
+            items.Add(new DiagnosticItem { Name = $"DNS do adaptador {v.Name}", Status = DiagStatus.Warning, Detail = $"Adaptador virtual/VPN com DNS fixo ({v.DnsServers}).", Suggestion = "Volte o DNS desse adaptador para Automático na aba DNS. DNS fixo em VPN pode atrasar ou impedir a conexão de jogos e launchers." });
 
         progress?.Report("Testando gateway...");
         var gw = await PingAsync(primary.Gateway, 10, 100, null, ct);

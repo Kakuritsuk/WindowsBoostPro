@@ -141,6 +141,16 @@ public sealed class OptimizationScanner
                 Apply = async (p, c) => (true, await _network.ApplyRecommendedTcpAsync(p), 0L),
             });
 
+        foreach (var v in _network.GetVirtualAdaptersWithPublicDns())
+            recs.Add(new Recommendation
+            {
+                Title = $"Voltar o DNS do adaptador '{v.Name}' para automático",
+                Description = $"Esse adaptador é virtual/VPN e está com DNS fixo ({v.DnsServers}). Isso pode deixar a resolução de nomes lenta e fazer jogos e launchers (ex.: Valorant) não carregarem. Reversível em Relatórios › Alterações.",
+                Category = "Internet", Safety = SafetyLevel.Seguro, Impact = "Corrige falhas de conexão em jogos",
+                RequiresAdmin = true, ModifiesSystem = true,
+                Apply = async (p, c) => { var r = await _network.SetDnsAsync(v, DnsProfile.Automatic); return (r.Success, r.Success ? "DNS do adaptador voltou para automático." : r.Output.Trim(), 0L); },
+            });
+
         var primary = _network.GetPrimaryAdapter();
         if (primary is not null)
         {

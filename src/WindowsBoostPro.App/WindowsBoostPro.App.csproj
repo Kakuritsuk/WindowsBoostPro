@@ -42,7 +42,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="Tools\LEIA-ME.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Ficam soltos na pasta Tools (fora do executável único) para o PresentMon ser encontrado. -->
+    <None Include="Tools\LEIA-ME.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="Tools\PresentMon-*.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="Tools\PresentMon-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
 </Project>
